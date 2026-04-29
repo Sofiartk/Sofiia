@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Habitat — трекер привычек</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+:root {
+  --bg:#08080f; --s1:#0f0f1a; --s2:#161625; --s3:#1e1e30; --s4:#26263c;
+  --bd:rgba(255,255,255,0.05); --bd2:rgba(255,255,255,0.1); --bd3:rgba(255,255,255,0.18);
+  --t1:#f0eff8; --t2:#9896b0; --t3:#4a4862;
+  --acc:#a78bfa; --acc2:#7c5cec; --acc-glow:rgba(167,139,250,0.25);
+  --teal:#34d399; --pink:#f472b6; --amber:#fbbf24; --blue:#60a5fa; --coral:#fb7185;
+  --card-shadow:0 4px 24px rgba(0,0,0,0.3);
+  --is-dark:1;
+}
+body.theme-light {
+  --bg:#f5f4ff; --s1:#ffffff; --s2:#f0eeff; --s3:#e8e4ff; --s4:#ddd8ff;
+  --bd:rgba(0,0,0,0.07); --bd2:rgba(0,0,0,0.12); --bd3:rgba(0,0,0,0.2);
+  --t1:#1a1830; --t2:#5a5870; --t3:#a0a0c0;
+  --acc:#7c5cec; --acc2:#5b3dd4; --acc-glow:rgba(124,92,236,0.2);
+  --teal:#059669; --pink:#db2777; --amber:#b45309; --blue:#1d4ed8; --coral:#e11d48;
+  --card-shadow:0 2px 12px rgba(124,92,236,0.12);
+  --is-dark:0;
+}
+body.theme-light .app-nav{background:rgba(245,244,255,0.92)!important;}
+body.theme-light .bottom-nav{background:rgba(240,238,255,0.97)!important;}
+body.theme-light .ob-title{ color: #1a1830; }
+body.theme-light .ob-sub{ color: #5a5870; }
+body.theme-light .onboard-wrap{ background: var(--bg); }
+body.theme-light #s-onboard{ background: var(--bg); }
+body.theme-light .quiz-option{ background: #fff; border-color: rgba(0,0,0,0.12); color: #1a1830; }
+body.theme-light .quiz-option.sel{ background: rgba(124,92,236,0.1); border-color: #7c5cec; }
+body.theme-light .sg-btn{ background: #fff; border-color: rgba(0,0,0,0.1); color: #1a1830; }
+body.theme-light .sg-btn.sel{ background: rgba(124,92,236,0.1); border-color: #7c5cec; }
+body.theme-light .inp{ background: #fff; border-color: rgba(0,0,0,0.15); color: #1a1830; }
+body.theme-light .inp::placeholder{ color: #b0adc8; }
+body.theme-light .av-btn{ background: #f0eeff; color: #1a1830; }
+body.theme-light .av-btn.sel{ background: rgba(124,92,236,0.15); border-color: #7c5cec; }
+body.theme-light .ob-dot{ background: #ddd8ff; }
+body.theme-light .ob-dot.done{ background: #7c5cec; }
+body.theme-light .ob-back{ background: #f0eeff; border-color: rgba(0,0,0,0.1); color: #5a5870; }
+body.theme-light .qo-title{ color: #1a1830; }
+body.theme-light .qo-sub{ color: #6b6885; }
+body.theme-light .sg-name{ color: #1a1830; }
+
+body.theme-sunset {
+  --bg:#1a0a0a; --s1:#240d0d; --s2:#2e1212; --s3:#3a1818; --s4:#461e1e;
+  --bd:rgba(255,120,80,0.07); --bd2:rgba(255,120,80,0.13); --bd3:rgba(255,120,80,0.22);
+  --t1:#fff0e8; --t2:#c4907a; --t3:#7a4030;
+  --acc:#ff7043; --acc2:#e64a19; --acc-glow:rgba(255,112,67,0.25);
+}
+body.theme-space {
+  --bg:#020408; --s1:#060c18; --s2:#0a1428; --s3:#0e1c38; --s4:#122448;
+  --bd:rgba(100,180,255,0.06); --bd2:rgba(100,180,255,0.12); --bd3:rgba(100,180,255,0.2);
+  --t1:#e8f4ff; --t2:#7ab8e8; --t3:#3a6888;
+  --acc:#60a5fa; --acc2:#2563eb; --acc-glow:rgba(96,165,250,0.25);
+}
+body.theme-forest {
+  --bg:#040f08; --s1:#081510; --s2:#0c1e16; --s3:#11271c; --s4:#163022;
+  --bd:rgba(80,200,120,0.06); --bd2:rgba(80,200,120,0.12); --bd3:rgba(80,200,120,0.2);
+  --t1:#e8fff0; --t2:#7ac89a; --t3:#3a7050;
+  --acc:#34d399; --acc2:#059669; --acc-glow:rgba(52,211,153,0.25);
+}
+body.theme-sakura {
+  --bg:#100808; --s1:#180d0d; --s2:#221414; --s3:#2c1a1a; --s4:#362020;
+  --bd:rgba(244,114,182,0.06); --bd2:rgba(244,114,182,0.12); --bd3:rgba(244,114,182,0.2);
+  --t1:#fff0f5; --t2:#d490a8; --t3:#844060;
+  --acc:#f472b6; --acc2:#db2777; --acc-glow:rgba(244,114,182,0.25);
+}
+
+/* Custom accent color applied via JS */
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg); color:var(--t1);
+  font-family:'DM Sans',sans-serif; font-size:15px;
+  min-height:100vh; overflow-x:hidden;
+  transition:background .4s, color .3s;
+}
+body::before{
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999; opacity:.35;
+}
+
+/* ===== RESPONSIVE ===== */
+.page-wrap{ max-width:520px; margin:0 auto; width:100%; }
+@media(min-width:768px){
+  .app-body{ padding:24px 24px 100px; }
+  .week-dots .wd{ height:36px; font-size:11px; }
+  .hero-card{ padding:28px; }
+  .modal-sheet{ border-radius:20px; max-width:520px; margin:auto; }
+  .modal-overlay{ align-items:center; }
+  .bottom-nav{ max-width:520px; left:50%; transform:translateX(-50%); border-radius:20px 20px 0 0; }
+}
+@media(max-width:380px){
+  .welcome-title{ font-size:32px; }
+  .avatar-grid{ grid-template-columns:repeat(5,1fr); }
+  .suggest-grid{ grid-template-columns:repeat(2,1fr); }
+  .week-dots .wd{ font-size:8px; height:24px; }
+}
+
+/* ===== SCREENS ===== */
+.screen{display:none; min-height:100vh;}
+.screen.active{display:flex; flex-direction:column;}
+
+/* ===== WELCOME ===== */
+#s-welcome{ align-items:center; justify-content:center; padding:40px 20px; position:relative; overflow:hidden; }
+.welcome-glow{ position:absolute; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle,var(--acc-glow) 0%,transparent 70%); top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; animation:pulseG 4s ease-in-out infinite; }
+@keyframes pulseG{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12);}}
+.welcome-inner{ max-width:400px; width:100%; text-align:center; position:relative; z-index:1; }
+.logo-mark{ width:72px; height:72px; border-radius:22px; background:linear-gradient(135deg,var(--acc2),var(--acc)); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 20px; box-shadow:0 0 40px var(--acc-glow); animation:floatL 3s ease-in-out infinite; }
+@keyframes floatL{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.welcome-title{ font-family:'Syne',sans-serif; font-size:40px; font-weight:800; line-height:1; margin-bottom:10px; background:linear-gradient(135deg,var(--t1) 0%,var(--acc) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.welcome-sub{ font-size:15px; color:var(--t2); line-height:1.6; margin-bottom:32px; }
+.welcome-feats{ display:flex; flex-direction:column; gap:8px; margin-bottom:32px; text-align:left; }
+.wf{ background:var(--s1); border:0.5px solid var(--bd2); border-radius:12px; padding:11px 14px; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--t2); }
+.wf-icon{ font-size:17px; flex-shrink:0; }
+
+/* ===== BUTTONS ===== */
+.btn-primary{ width:100%; padding:15px; border-radius:14px; border:none; background:linear-gradient(135deg,var(--acc2),var(--acc)); color:#fff; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:all .2s; box-shadow:0 4px 20px var(--acc-glow); letter-spacing:.02em; }
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 28px var(--acc-glow); }
+.btn-primary:active{ transform:translateY(0); }
+.btn-secondary{ width:100%; padding:13px; border-radius:14px; border:0.5px solid var(--bd3); background:transparent; color:var(--t2); font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; transition:all .2s; margin-top:8px; }
+.btn-secondary:hover{ background:var(--s2); color:var(--t1); }
+.btn-ghost{ padding:8px 16px; border-radius:10px; border:0.5px solid var(--bd2); background:transparent; color:var(--t2); font-size:13px; cursor:pointer; transition:all .15s; font-family:'DM Sans',sans-serif; }
+.btn-ghost:hover{ background:var(--s2); color:var(--t1); }
+
+/* ===== ONBOARDING ===== */
+#s-onboard{ background:var(--bg); }
+.onboard-wrap{ max-width:440px; margin:0 auto; padding:40px 20px 60px; width:100%; }
+.ob-nav{ display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+.ob-back{ width:36px; height:36px; border-radius:10px; background:var(--s2); border:0.5px solid var(--bd2); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; color:var(--t2); transition:all .15s; flex-shrink:0; }
+.ob-back:hover{ background:var(--s3); color:var(--t1); }
+.ob-progress{ display:flex; gap:5px; flex:1; }
+.ob-dot{ flex:1; height:3px; border-radius:99px; background:var(--s3); transition:background .3s; }
+.ob-dot.done{ background:var(--acc); }
+.ob-step{ display:none; animation:slideUp .3s ease; }
+.ob-step.show{ display:block; }
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.ob-title{ font-family:'Syne',sans-serif; font-size:24px; font-weight:800; margin-bottom:6px; line-height:1.2; }
+.ob-sub{ font-size:13px; color:var(--t2); margin-bottom:22px; line-height:1.6; }
+
+/* ===== INPUTS ===== */
+.inp-wrap{ margin-bottom:14px; }
+.inp-label{ font-size:11px; font-weight:500; color:var(--t2); margin-bottom:5px; display:block; letter-spacing:.04em; text-transform:uppercase; }
+.inp{ width:100%; background:var(--s2); border:0.5px solid var(--bd2); border-radius:12px; color:var(--t1); font-family:'DM Sans',sans-serif; font-size:14px; padding:12px 14px; outline:none; transition:border-color .2s; }
+.inp:focus{ border-color:var(--acc); }
+.inp::placeholder{ color:var(--t3); }
+
+/* ===== AVATAR ===== */
+.avatar-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:12px; }
+.av-btn{ aspect-ratio:1; border-radius:10px; border:2px solid transparent; background:var(--s2); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; padding:0; }
+.av-btn:hover{ background:var(--s3); }
+.av-btn.sel{ border-color:var(--acc); background:rgba(167,139,250,0.1); }
+.avatar-photo{ width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--acc); margin:0 auto 8px; display:block; }
+.upload-av-btn{ display:flex; align-items:center; justify-content:center; gap:6px; background:var(--s2); border:0.5px dashed var(--bd3); border-radius:12px; padding:10px; font-size:13px; color:var(--t2); cursor:pointer; margin-bottom:10px; transition:all .15s; }
+.upload-av-btn:hover{ border-color:var(--acc); color:var(--acc); }
+
+/* ===== QUIZ ===== */
+.quiz-question{ margin-bottom:20px; }
+.quiz-q-text{ font-size:14px; font-weight:500; color:var(--t1); margin-bottom:10px; }
+.quiz-opts{ display:flex; flex-direction:column; gap:6px; }
+.quiz-option{ background:var(--s2); border:0.5px solid var(--bd2); border-radius:10px; padding:11px 13px; cursor:pointer; transition:all .15s; display:flex; align-items:center; gap:10px; }
+.quiz-option:hover{ border-color:var(--bd3); background:var(--s3); }
+.quiz-option.sel{ border-color:var(--acc); background:rgba(167,139,250,0.08); }
+.qo-icon{ font-size:18px; flex-shrink:0; }
+.qo-title{ font-size:13px; font-weight:500; color:var(--t1); }
+.qo-sub{ font-size:11px; color:var(--t2); margin-top:1px; }
+.quiz-hint{ font-size:11px; color:var(--t3); margin-bottom:6px; }
+
+/* ===== SUGGEST GRID ===== */
+.suggest-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin-bottom:14px; }
+.sg-btn{ background:var(--s2); border:0.5px solid var(--bd2); border-radius:11px; padding:11px 12px; cursor:pointer; transition:all .15s; text-align:left; }
+.sg-btn:hover{ border-color:var(--bd3); background:var(--s3); }
+.sg-btn.sel{ border-color:var(--acc); background:rgba(167,139,250,0.08); }
+.sg-icon{ font-size:18px; margin-bottom:3px; }
+.sg-name{ font-size:12px; font-weight:500; color:var(--t1); }
+
+/* ===== APP NAV ===== */
+.app-nav{ position:sticky; top:0; z-index:100; background:rgba(8,8,15,0.85); backdrop-filter:blur(20px); border-bottom:0.5px solid var(--bd); padding:0 16px; display:flex; align-items:center; justify-content:space-between; height:56px; }
+body.theme-light .app-nav{ background:rgba(245,244,255,0.9); }
+.nav-logo{ font-family:'Syne',sans-serif; font-size:17px; font-weight:800; background:linear-gradient(135deg,var(--t1),var(--acc)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.nav-right{ display:flex; align-items:center; gap:8px; }
+.nav-avatar{ width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,var(--acc2),var(--acc)); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; border:0.5px solid var(--bd2); overflow:hidden; flex-shrink:0; transition:transform .15s; }
+.nav-avatar:hover{ transform:scale(1.05); }
+.nav-avatar img{ width:100%; height:100%; object-fit:cover; }
+.coins-pill{ background:var(--s2); border:0.5px solid var(--bd2); border-radius:99px; padding:4px 10px; font-size:12px; font-weight:500; color:var(--amber); display:flex; align-items:center; gap:4px; white-space:nowrap; }
+
+/* ===== APP BODY ===== */
+.app-body{ flex:1; max-width:520px; margin:0 auto; width:100%; padding:16px 14px 90px; }
+
+/* ===== HERO CARD ===== */
+.hero-card{ background:linear-gradient(135deg,var(--s2),var(--s1)); border:0.5px solid var(--bd2); border-radius:18px; padding:18px; margin-bottom:14px; position:relative; overflow:hidden; }
+.hero-card::before{ content:''; position:absolute; top:-40px; right:-40px; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle,var(--acc-glow),transparent 70%); pointer-events:none; }
+.hero-greeting{ font-size:12px; color:var(--t2); margin-bottom:3px; }
+.hero-uname{ font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:12px; }
+.xp-bar-top{ display:flex; justify-content:space-between; font-size:11px; color:var(--t2); margin-bottom:5px; }
+.xp-bar-track{ height:5px; background:var(--s4); border-radius:99px; overflow:hidden; }
+.xp-bar-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg,var(--acc2),var(--acc)); transition:width .5s ease; }
+.level-badge{ display:inline-flex; align-items:center; gap:4px; background:rgba(167,139,250,0.15); border-radius:99px; padding:3px 10px; font-size:11px; font-weight:600; color:var(--acc); margin-top:7px; }
+
+/* ===== STREAK ROW ===== */
+.streak-row{ display:flex; gap:7px; margin-bottom:14px; }
+.streak-card{ flex:1; background:var(--s1); border:0.5px solid var(--bd); border-radius:12px; padding:11px 8px; text-align:center; }
+.sc-val{ font-family:'Syne',sans-serif; font-size:20px; font-weight:800; display:block; }
+.sc-label{ font-size:9px; color:var(--t3); text-transform:uppercase; letter-spacing:.06em; }
+
+/* ===== SECTION TITLES ===== */
+.sec-title{ font-family:'Syne',sans-serif; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--t2); margin:18px 0 9px; display:flex; align-items:center; justify-content:space-between; }
+.sec-act{ font-family:'DM Sans',sans-serif; font-size:12px; color:var(--acc); cursor:pointer; text-transform:none; letter-spacing:0; }
+
+/* ===== HABIT CARDS ===== */
+.habit-card{ background:var(--s1); border:0.5px solid var(--bd); border-radius:14px; padding:13px 14px; margin-bottom:7px; position:relative; overflow:hidden; }
+.habit-card::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:0 3px 3px 0; }
+.habit-card.c-teal::before{ background:var(--teal); }
+.habit-card.c-purple::before{ background:var(--acc); }
+.habit-card.c-pink::before{ background:var(--pink); }
+.habit-card.c-amber::before{ background:var(--amber); }
+.habit-card.c-blue::before{ background:var(--blue); }
+.habit-top{ display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+.habit-icon{ font-size:18px; flex-shrink:0; }
+.habit-info{ flex:1; min-width:0; }
+.habit-name{ font-size:13px; font-weight:500; color:var(--t1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.habit-sub{ font-size:11px; color:var(--t3); }
+.habit-streak{ font-size:11px; font-weight:600; color:var(--amber); display:flex; align-items:center; gap:2px; flex-shrink:0; }
+.week-dots{ display:flex; gap:4px; }
+.wd{ flex:1; height:28px; border-radius:7px; border:0.5px solid var(--bd2); background:var(--s2); display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--t3); cursor:pointer; transition:all .15s; font-weight:600; text-transform:uppercase; }
+.wd:hover{ border-color:var(--bd3); }
+.wd.today{ border-color:var(--acc); }
+.wd.done.c-teal{ background:var(--teal); border-color:var(--teal); color:#000; }
+.wd.done.c-purple{ background:var(--acc); border-color:var(--acc); color:#fff; }
+.wd.done.c-pink{ background:var(--pink); border-color:var(--pink); color:#fff; }
+.wd.done.c-amber{ background:var(--amber); border-color:var(--amber); color:#000; }
+.wd.done.c-blue{ background:var(--blue); border-color:var(--blue); color:#fff; }
+.add-habit-btn{ width:100%; padding:13px; border-radius:13px; border:0.5px dashed var(--bd3); background:transparent; color:var(--t3); font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:7px; margin-top:3px; }
+.add-habit-btn:hover{ border-color:var(--acc); color:var(--acc); background:rgba(167,139,250,0.04); }
+
+/* ===== FEED ===== */
+.feed-item{ background:var(--s1); border:0.5px solid var(--bd); border-radius:12px; padding:11px 13px; margin-bottom:7px; display:flex; align-items:flex-start; gap:9px; animation:fadeSlide .4s ease; }
+@keyframes fadeSlide{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.fi-av{ width:30px; height:30px; border-radius:9px; background:var(--s3); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; overflow:hidden; }
+.fi-av img{ width:100%; height:100%; object-fit:cover; }
+.fi-text{ font-size:13px; color:var(--t1); line-height:1.4; }
+.fi-text strong{ color:var(--acc); }
+.fi-time{ font-size:11px; color:var(--t3); margin-top:2px; }
+
+/* ===== VYZOV ===== */
+.vyzov-card{ background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(124,92,236,0.04)); border:0.5px solid rgba(167,139,250,0.25); border-radius:14px; padding:14px; margin-bottom:8px; }
+.vyzov-title{ font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--acc); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+.vyzov-text{ font-size:13px; color:var(--t1); line-height:1.5; margin-bottom:10px; }
+.btn-vyzov{ padding:8px 16px; border-radius:9px; border:none; background:linear-gradient(135deg,var(--acc2),var(--acc)); color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .15s; }
+.btn-vyzov:hover{ transform:scale(1.02); }
+
+/* ===== TIP ===== */
+.tip-card{ background:var(--s1); border:0.5px solid var(--bd); border-radius:14px; padding:14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; }
+.tip-icon{ font-size:20px; flex-shrink:0; margin-top:1px; }
+.tip-label{ font-size:10px; font-weight:600; color:var(--teal); text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; }
+.tip-text{ font-size:13px; color:var(--t2); line-height:1.6; }
+
+/* ===== WORD CARD ===== */
+.word-card{ background:linear-gradient(135deg,rgba(52,211,153,0.08),rgba(96,165,250,0.04)); border:0.5px solid rgba(52,211,153,0.25); border-radius:14px; padding:14px; margin-bottom:8px; text-align:center; }
+.word-en{ font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--teal); margin-bottom:3px; }
+.word-ru{ font-size:13px; color:var(--t2); }
+.word-ex{ font-size:11px; color:var(--t3); margin-top:6px; font-style:italic; }
+
+/* ===== STATS ===== */
+.stat-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin-bottom:14px; }
+.stat-card{ background:var(--s1); border:0.5px solid var(--bd); border-radius:13px; padding:13px; }
+.stat-v{ font-family:'Syne',sans-serif; font-size:26px; font-weight:800; display:block; margin-bottom:2px; }
+.stat-l{ font-size:11px; color:var(--t3); }
+.gh-calendar{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:8px; }
+.gh-day{ aspect-ratio:1; border-radius:3px; background:var(--s3); transition:all .2s; }
+.gh-day.l1{ background:rgba(167,139,250,0.2); }
+.gh-day.l2{ background:rgba(167,139,250,0.45); }
+.gh-day.l3{ background:rgba(167,139,250,0.7); }
+.gh-day.l4{ background:var(--acc); }
+
+/* ===== CALENDAR TAB ===== */
+.cal-month-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.cal-month-title{ font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--t1); }
+.cal-nav-btn{ width:32px; height:32px; border-radius:9px; background:var(--s2); border:0.5px solid var(--bd2); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--t2); transition:all .15s; }
+.cal-nav-btn:hover{ background:var(--s3); color:var(--t1); }
+.cal-grid-wrap{ background:var(--s1); border:0.5px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:14px; }
+.cal-hdrs{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:6px; }
+.cal-hdr{ text-align:center; font-size:10px; font-weight:600; color:var(--t3); padding:3px 0; }
+.cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.cal-day{ aspect-ratio:1; border-radius:7px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; border:0.5px solid transparent; position:relative; }
+.cal-day:hover{ background:var(--s3); }
+.cal-day.today{ border-color:var(--acc); }
+.cal-day.other-month{ opacity:.3; }
+.cal-day-num{ font-size:12px; font-weight:500; color:var(--t1); }
+.cal-day.today .cal-day-num{ color:var(--acc); }
+.cal-day-dots{ display:flex; gap:2px; margin-top:2px; flex-wrap:wrap; justify-content:center; }
+.cal-dot{ width:4px; height:4px; border-radius:50%; }
+.cal-day.has-done{ background:rgba(167,139,250,0.08); }
+
+/* Day detail panel */
+.day-detail{ background:var(--s1); border:0.5px solid var(--bd2); border-radius:14px; padding:14px; margin-bottom:14px; display:none; animation:slideUp .25s ease; }
+.day-detail.show{ display:block; }
+.dd-title{ font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--t1); margin-bottom:12px; }
+.dd-habit-row{ display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:0.5px solid var(--bd); cursor:pointer; }
+.dd-habit-row:last-child{ border-bottom:none; }
+.dd-cb{ width:18px; height:18px; border-radius:5px; border:0.5px solid var(--bd2); background:var(--s2); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; font-size:11px; }
+.dd-cb.done{ background:var(--acc); border-color:var(--acc); }
+.dd-hname{ font-size:13px; color:var(--t1); flex:1; }
+.dd-hname.done-txt{ text-decoration:line-through; color:var(--t3); }
+.mood-row{ display:flex; gap:6px; margin:10px 0; }
+.mood-btn{ flex:1; padding:9px 4px; border-radius:9px; border:0.5px solid var(--bd); background:transparent; cursor:pointer; text-align:center; transition:all .15s; font-size:16px; }
+.mood-btn:hover{ background:var(--s2); }
+.mood-btn.sel{ border-color:var(--amber); background:rgba(251,191,36,0.1); }
+.mood-lbl{ display:block; font-size:9px; color:var(--t3); margin-top:2px; }
+.rating-row{ display:flex; gap:5px; margin:8px 0; }
+.rat-btn{ flex:1; padding:8px 4px; border-radius:9px; border:0.5px solid var(--bd); background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--t2); transition:all .15s; }
+.rat-btn:hover{ background:var(--s2); color:var(--t1); }
+.rat-btn.sel{ border-color:var(--acc); background:rgba(167,139,250,0.1); color:var(--acc); }
+.dd-note{ width:100%; background:var(--s2); border:0.5px solid var(--bd2); border-radius:9px; color:var(--t1); font-family:'DM Sans',sans-serif; font-size:13px; padding:9px 11px; resize:none; outline:none; margin-top:8px; transition:border-color .2s; }
+.dd-note:focus{ border-color:var(--acc); }
+.dd-note::placeholder{ color:var(--t3); }
+
+/* ===== SHOP ===== */
+.shop-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.shop-item{ background:var(--s1); border:0.5px solid var(--bd); border-radius:13px; padding:14px; text-align:center; cursor:pointer; transition:all .15s; }
+.shop-item:hover{ border-color:var(--bd2); background:var(--s2); }
+.shop-item.owned{ border-color:var(--teal); background:rgba(52,211,153,0.05); }
+.si-preview{ font-size:30px; margin-bottom:7px; }
+.si-name{ font-size:13px; font-weight:500; color:var(--t1); margin-bottom:3px; }
+.si-price{ font-size:12px; color:var(--amber); display:flex; align-items:center; justify-content:center; gap:3px; }
+
+/* ===== PROFILE / SETTINGS ===== */
+.back-btn{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--t2); cursor:pointer; padding:10px 0 18px; transition:color .15s; }
+.back-btn:hover{ color:var(--acc); }
+.profile-header{ background:linear-gradient(135deg,var(--s2),var(--s1)); border:0.5px solid var(--bd); border-radius:18px; padding:20px; text-align:center; margin-bottom:14px; }
+.profile-avatar{ width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,var(--acc2),var(--acc)); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 10px; overflow:hidden; border:2px solid var(--acc); }
+.profile-avatar img{ width:100%; height:100%; object-fit:cover; }
+.profile-name{ font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:3px; }
+.profile-type{ font-size:12px; color:var(--acc); }
+
+/* SETTINGS SECTIONS */
+.settings-section{ background:var(--s1); border:0.5px solid var(--bd); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+.settings-row{ display:flex; align-items:center; gap:10px; padding:13px 14px; border-bottom:0.5px solid var(--bd); cursor:pointer; transition:background .15s; }
+.settings-row:last-child{ border-bottom:none; }
+.settings-row:hover{ background:var(--s2); }
+.sr-icon{ font-size:17px; flex-shrink:0; }
+.sr-label{ flex:1; font-size:14px; color:var(--t1); }
+.sr-value{ font-size:12px; color:var(--t3); }
+.sr-arrow{ font-size:12px; color:var(--t3); }
+
+/* THEME PICKER */
+.theme-picker{ padding:14px; }
+.theme-picker-title{ font-size:11px; font-weight:500; color:var(--t2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; }
+.theme-swatches{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.theme-swatch{ width:44px; height:44px; border-radius:12px; cursor:pointer; border:2px solid transparent; transition:all .2s; position:relative; flex-shrink:0; }
+.theme-swatch:hover{ transform:scale(1.08); }
+.theme-swatch.active::after{ content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; font-weight:700; }
+.theme-preview{ background:var(--s2); border:0.5px solid var(--bd2); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12px; color:var(--t2); }
+.theme-preview strong{ color:var(--acc); font-size:13px; }
+.light-dark-toggle{ display:flex; gap:6px; margin-bottom:14px; }
+.ldt-btn{ flex:1; padding:10px; border-radius:10px; border:0.5px solid var(--bd2); background:transparent; color:var(--t2); font-size:13px; cursor:pointer; transition:all .15s; }
+.ldt-btn.active{ border-color:var(--acc); background:rgba(167,139,250,0.1); color:var(--acc); }
+.accent-row{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px; }
+.accent-dot{ width:28px; height:28px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .15s; flex-shrink:0; }
+.accent-dot.active{ border-color:#fff; transform:scale(1.15); box-shadow:0 0 8px rgba(255,255,255,0.3); }
+.inp-color{ width:40px; height:28px; border-radius:7px; border:0.5px solid var(--bd2); cursor:pointer; padding:2px; background:var(--s2); }
+
+/* ===== MODAL ===== */
+.modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.65); backdrop-filter:blur(8px); z-index:200; display:none; align-items:flex-end; justify-content:center; }
+.modal-overlay.open{ display:flex; }
+.modal-sheet{ background:var(--s1); border:0.5px solid var(--bd2); border-radius:22px 22px 0 0; padding:20px 18px 36px; width:100%; max-width:520px; animation:sheetUp .3s ease; max-height:88vh; overflow-y:auto; }
+@keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.sheet-handle{ width:34px; height:4px; border-radius:99px; background:var(--s4); margin:0 auto 18px; }
+.sheet-title{ font-family:'Syne',sans-serif; font-size:18px; font-weight:800; margin-bottom:18px; }
+.color-row{ display:flex; gap:7px; margin-bottom:14px; flex-wrap:wrap; }
+.cp{ width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .15s; flex-shrink:0; }
+.cp.sel{ border-color:#fff; transform:scale(1.15); }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{ position:fixed; bottom:0; left:0; right:0; background:rgba(8,8,15,0.92); backdrop-filter:blur(20px); border-top:0.5px solid var(--bd); display:flex; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); z-index:100; }
+body.theme-light .bottom-nav{ background:rgba(245,244,255,0.94); }
+.bn-btn{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; padding:4px 2px; transition:all .15s; }
+.bn-icon{ font-size:19px; line-height:1; transition:transform .2s; }
+.bn-btn.active .bn-icon{ transform:scale(1.15); }
+.bn-label{ font-size:9px; font-weight:500; color:var(--t3); text-transform:uppercase; letter-spacing:.05em; transition:color .15s; }
+.bn-btn.active .bn-label{ color:var(--acc); }
+.tab-content{ display:none; }
+.tab-content.show{ display:block; }
+
+/* ===== CELEBRATION ===== */
+.celebration{ position:fixed; inset:0; pointer-events:none; z-index:300; display:none; }
+.celebration.show{ display:block; }
+.confetti{ position:absolute; border-radius:2px; animation:confFall linear forwards; }
+@keyframes confFall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+.sound-pulse{ position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:70px; height:70px; border-radius:50%; background:var(--acc-glow); pointer-events:none; z-index:350; display:none; }
+.sound-pulse.pop{ display:block; animation:sPop .5s ease forwards; }
+@keyframes sPop{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}100%{transform:translate(-50%,-50%) scale(4);opacity:0;}}
+.toast{ position:fixed; bottom:82px; left:50%; transform:translateX(-50%) translateY(12px); background:var(--s2); border:0.5px solid var(--bd2); border-radius:11px; padding:9px 18px; font-size:13px; color:var(--t1); z-index:400; opacity:0; transition:all .3s; white-space:nowrap; pointer-events:none; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ACHIEV */
+.achiev-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:16px; }
+.achiev-item{ background:var(--s2); border:0.5px solid var(--bd); border-radius:11px; padding:11px 8px; text-align:center; }
+.achiev-item.earned{ border-color:var(--acc); background:rgba(167,139,250,0.08); }
+.ai-icon{ font-size:22px; margin-bottom:4px; }
+.ai-name{ font-size:10px; font-weight:500; color:var(--t2); }
+.achiev-item.earned .ai-name{ color:var(--acc); }
+.achiev-item:not(.earned){ opacity:.35; }
+
+/* MISC */
+.empty-state{ text-align:center; color:var(--t3); padding:40px 0; font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="s-welcome" class="screen active">
+  <div class="welcome-glow"></div>
+  <div class="welcome-inner">
+    <div class="logo-mark">🌱</div>
+    <div class="welcome-title">Habitat</div>
+    <div class="welcome-sub">Трекер привычек с игровыми механиками.<br>Один или с командой — прокачивай себя.</div>
+    <div class="welcome-feats">
+      <div class="wf"><div class="wf-icon">🎮</div>XP, уровни, серии и секретные ачивки</div>
+      <div class="wf"><div class="wf-icon">📅</div>Умный календарь с трекером по дням</div>
+      <div class="wf"><div class="wf-icon">✨</div>Темы, кастомизация, магазин</div>
+    </div>
+    <button class="btn-primary" onclick="goOnboard()">Начать →</button>
+    <button class="btn-secondary" onclick="loadExisting()">У меня уже есть профиль</button>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="s-onboard" class="screen">
+  <div class="onboard-wrap">
+    <div class="ob-nav">
+      <div class="ob-back" id="ob-back-btn" onclick="obBack()" style="visibility:hidden">←</div>
+      <div class="ob-progress" id="ob-prog">
+        <div class="ob-dot done"></div>
+        <div class="ob-dot"></div>
+        <div class="ob-dot"></div>
+        <div class="ob-dot"></div>
+        <div class="ob-dot"></div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="ob-step show" id="ob1">
+      <div class="ob-title">Как тебя зовут?</div>
+      <div class="ob-sub">Придумай ник и выбери аватар</div>
+      <div class="inp-wrap">
+        <span class="inp-label">Ник</span>
+        <input class="inp" id="inp-nick" placeholder="Например: Starlena ✨" maxlength="20">
+      </div>
+      <div class="inp-wrap">
+        <span class="inp-label">Аватар</span>
+        <label class="upload-av-btn" for="av-upload-ob">📷 Загрузить фото из галереи</label>
+        <input type="file" id="av-upload-ob" accept="image/*" style="display:none" onchange="handleAvatarUpload(event,'ob')">
+        <div id="ob-av-preview" style="display:none;text-align:center;margin-bottom:8px;"><img id="ob-av-img" class="avatar-photo" src="" alt=""></div>
+        <div class="avatar-grid" id="avatar-grid"></div>
+      </div>
+      <div class="inp-wrap">
+        <span class="inp-label">О себе (необязательно)</span>
+        <input class="inp" id="inp-bio" placeholder="Строю агентство, учу английский 🚀" maxlength="80">
+      </div>
+      <button class="btn-primary" onclick="obNext(1)">Дальше →</button>
+    </div>
+
+    <!-- STEP 2: QUIZ -->
+    <div class="ob-step" id="ob2">
+      <div class="ob-title">Расскажи о себе</div>
+      <div class="ob-sub">Выбирай несколько вариантов — мы подстроимся</div>
+      <div id="quiz-container"></div>
+      <button class="btn-primary" onclick="obNext(2)">Дальше →</button>
+    </div>
+
+    <!-- STEP 3: HABITS -->
+    <div class="ob-step" id="ob3">
+      <div class="ob-title">Выбери первые привычки</div>
+      <div class="ob-sub">Начни с 2–3 штук. Остальные добавишь позже.</div>
+      <div class="suggest-grid" id="suggest-grid"></div>
+      <button class="btn-primary" onclick="obNext(3)">Дальше →</button>
+    </div>
+
+    <!-- STEP 4: MODE -->
+    <div class="ob-step" id="ob4">
+      <div class="ob-title">Как будешь работать?</div>
+      <div class="ob-sub">Это можно изменить в настройках</div>
+      <div class="quiz-option" onclick="selectMode('solo',this)">
+        <div class="qo-icon">🧘</div>
+        <div><div class="qo-title">Только я</div><div class="qo-sub">Личный трекер</div></div>
+      </div>
+      <div class="quiz-option" onclick="selectMode('team',this)">
+        <div class="qo-icon">👥</div>
+        <div><div class="qo-title">С командой</div><div class="qo-sub">Создать команду или войти по коду</div></div>
+      </div>
+      <div id="team-fields" style="display:none;margin-top:10px;">
+        <div class="inp-wrap"><span class="inp-label">Код команды (если есть)</span><input class="inp" id="inp-team-code" placeholder="Оставь пустым чтобы создать новую"></div>
+        <div class="inp-wrap"><span class="inp-label">Название команды</span><input class="inp" id="inp-team-name" placeholder="Dream Team ✨"></div>
+      </div>
+      <button class="btn-primary" style="margin-top:14px;" onclick="obNext(4)">Дальше →</button>
+    </div>
+
+    <!-- STEP 5: THEME -->
+    <div class="ob-step" id="ob5">
+      <div class="ob-title">Выбери тему</div>
+      <div class="ob-sub">Можно изменить в настройках в любой момент</div>
+      <div id="ob-theme-picker"></div>
+      <button class="btn-primary" onclick="finishOnboard()">Поехали! 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="s-app" class="screen">
+  <nav class="app-nav">
+    <div class="nav-logo">🌱 Habitat</div>
+    <div class="nav-right">
+      <div class="coins-pill" id="nav-coins">🪙 0</div>
+      <div class="nav-avatar" id="nav-avatar" onclick="openSettings()">?</div>
+    </div>
+  </nav>
+
+  <div class="app-body">
+    <!-- HOME -->
+    <div class="tab-content show" id="tab-home">
+      <div class="hero-card">
+        <div class="hero-greeting" id="hero-greeting">Доброе утро!</div>
+        <div class="hero-uname" id="hero-name">Привет 👋</div>
+        <div class="xp-bar-top"><span id="xp-label">XP 0</span><span id="level-label">Уровень 1</span></div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+        <div class="level-badge" id="level-badge">⚡ Новичок</div>
+      </div>
+      <div class="streak-row">
+        <div class="streak-card"><span class="sc-val" id="sc-today" style="color:var(--teal)">0</span><span class="sc-label">сегодня ✅</span></div>
+        <div class="streak-card"><span class="sc-val" id="sc-streak" style="color:var(--amber)">0</span><span class="sc-label">🔥 серия</span></div>
+        <div class="streak-card"><span class="sc-val" id="sc-total" style="color:var(--acc)">0</span><span class="sc-label">всего</span></div>
+      </div>
+      <div class="word-card" id="word-card" style="display:none;">
+        <div style="font-size:9px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;">📚 Слово дня</div>
+        <div class="word-en" id="word-en"></div>
+        <div class="word-ru" id="word-ru"></div>
+        <div class="word-ex" id="word-ex"></div>
+      </div>
+      <div class="vyzov-card" id="vyzov-card">
+        <div class="vyzov-title">⚡ Вызов дня</div>
+        <div class="vyzov-text" id="vyzov-text"></div>
+        <button class="btn-vyzov" onclick="acceptVyzov()">Принять вызов</button>
+      </div>
+      <div class="sec-title">Мои привычки <span class="sec-act" onclick="openAddHabit()">+ добавить</span></div>
+      <div id="habits-list"></div>
+      <button class="add-habit-btn" onclick="openAddHabit()"><span>+</span> Добавить привычку</button>
+      <div class="tip-card">
+        <div class="tip-icon">💡</div>
+        <div class="tip-body"><div class="tip-label">Совет дня</div><div class="tip-text" id="tip-text"></div></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="tab-content" id="tab-stats">
+      <div class="sec-title" style="margin-top:0;">Статистика</div>
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-v" id="stat-done" style="color:var(--teal)">0</span><span class="stat-l">выполнено всего</span></div>
+        <div class="stat-card"><span class="stat-v" id="stat-streak-max" style="color:var(--amber)">0</span><span class="stat-l">макс. серия 🔥</span></div>
+        <div class="stat-card"><span class="stat-v" id="stat-habits" style="color:var(--acc)">0</span><span class="stat-l">привычек</span></div>
+        <div class="stat-card"><span class="stat-v" id="stat-xp" style="color:var(--pink)">0</span><span class="stat-l">XP заработано</span></div>
+      </div>
+      <div class="sec-title">Карта активности</div>
+      <div class="gh-calendar" id="gh-cal"></div>
+      <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--t3);margin-bottom:20px;">
+        <div style="width:11px;height:11px;border-radius:3px;background:var(--s3)"></div>0
+        <div style="width:11px;height:11px;border-radius:3px;background:rgba(167,139,250,0.25)"></div>1-2
+        <div style="width:11px;height:11px;border-radius:3px;background:rgba(167,139,250,0.6)"></div>3-5
+        <div style="width:11px;height:11px;border-radius:3px;background:var(--acc)"></div>6+
+      </div>
+      <div class="sec-title">Ачивки</div>
+      <div class="achiev-grid" id="stats-achiev"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="tab-content" id="tab-calendar">
+      <div class="cal-month-nav">
+        <div class="cal-nav-btn" onclick="calPrevMonth()">←</div>
+        <div class="cal-month-title" id="cal-month-title"></div>
+        <div class="cal-nav-btn" onclick="calNextMonth()">→</div>
+      </div>
+      <div class="cal-grid-wrap">
+        <div class="cal-hdrs">
+          <div class="cal-hdr">Пн</div><div class="cal-hdr">Вт</div><div class="cal-hdr">Ср</div>
+          <div class="cal-hdr">Чт</div><div class="cal-hdr">Пт</div><div class="cal-hdr">Сб</div><div class="cal-hdr">Вс</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="day-detail" id="day-detail">
+        <div class="dd-title" id="dd-title"></div>
+        <div id="dd-habits"></div>
+        <div style="margin-top:12px;font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Настроение</div>
+        <div class="mood-row" id="dd-mood">
+          <button class="mood-btn" data-m="1" onclick="setMood(1,this)">😴<span class="mood-lbl">Плохо</span></button>
+          <button class="mood-btn" data-m="2" onclick="setMood(2,this)">😕<span class="mood-lbl">Так себе</span></button>
+          <button class="mood-btn" data-m="3" onclick="setMood(3,this)">😐<span class="mood-lbl">Норм</span></button>
+          <button class="mood-btn" data-m="4" onclick="setMood(4,this)">🙂<span class="mood-lbl">Хорошо</span></button>
+          <button class="mood-btn" data-m="5" onclick="setMood(5,this)">🔥<span class="mood-lbl">Огонь</span></button>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Продуктивность</div>
+        <div class="rating-row" id="dd-rating">
+          <button class="rat-btn" data-r="1" onclick="setRating(1,this)">1</button>
+          <button class="rat-btn" data-r="2" onclick="setRating(2,this)">2</button>
+          <button class="rat-btn" data-r="3" onclick="setRating(3,this)">3</button>
+          <button class="rat-btn" data-r="4" onclick="setRating(4,this)">4</button>
+          <button class="rat-btn" data-r="5" onclick="setRating(5,this)">5</button>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-top:10px;margin-bottom:6px;">Здоровье</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <div style="background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:9px 11px;">
+            <div style="font-size:10px;color:var(--t3);margin-bottom:3px;">🔥 Калории</div>
+            <input type="number" id="dd-calories" class="dd-note" style="margin:0;padding:4px 0;font-size:14px;font-weight:600;" placeholder="—">
+          </div>
+          <div style="background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:9px 11px;">
+            <div style="font-size:10px;color:var(--t3);margin-bottom:3px;">👟 Шаги</div>
+            <input type="number" id="dd-steps" class="dd-note" style="margin:0;padding:4px 0;font-size:14px;font-weight:600;" placeholder="—">
+          </div>
+          <div style="background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:9px 11px;">
+            <div style="font-size:10px;color:var(--t3);margin-bottom:3px;">😮‍💨 Стресс</div>
+            <select id="dd-stress" class="dd-note" style="margin:0;padding:4px 0;font-size:13px;border:none;background:transparent;color:var(--t1);cursor:pointer;width:100%;">
+              <option value="">—</option><option value="1">😌 Низкий</option><option value="2">😐 Средний</option><option value="3">😰 Высокий</option>
+            </select>
+          </div>
+          <div style="background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:9px 11px;">
+            <div style="font-size:10px;color:var(--t3);margin-bottom:3px;">😴 Сон (ч)</div>
+            <input type="number" id="dd-sleep" step="0.5" min="0" max="24" class="dd-note" style="margin:0;padding:4px 0;font-size:14px;font-weight:600;" placeholder="—">
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Заметка дня</div>
+        <textarea class="dd-note" id="dd-note" rows="3" placeholder="Как прошёл день?"></textarea>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--t2);">Сделать заметку публичной для команды</span>
+          <div id="dd-public-toggle" onclick="toggleNotePublic()" style="width:36px;height:20px;border-radius:99px;background:var(--s3);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;">
+            <div id="dd-toggle-knob" style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;"></div>
+          </div>
+        </div>
+        <div id="dd-saved-note" style="display:none;background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:var(--t2);"></div>
+        <button class="btn-primary" style="margin-top:4px;" onclick="saveDayDetail()">Сохранить ✓</button>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="tab-content" id="tab-feed">
+      <div class="sec-title" style="margin-top:0;">Лента активности</div>
+      <div id="feed-list"></div>
+    </div>
+
+    <!-- SHOP -->
+    <div class="tab-content" id="tab-shop">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="sec-title" style="margin:0;">Магазин</div>
+        <div class="coins-pill" id="shop-coins">🪙 0</div>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bn-btn active" onclick="showTab('home')"><div class="bn-icon">🏠</div><div class="bn-label">Главная</div></div>
+    <div class="bn-btn" onclick="showTab('stats')"><div class="bn-icon">📊</div><div class="bn-label">Статс</div></div>
+    <div class="bn-btn" onclick="showTab('calendar')"><div class="bn-icon">📅</div><div class="bn-label">Календарь</div></div>
+    <div class="bn-btn" onclick="showTab('feed')"><div class="bn-icon">⚡</div><div class="bn-label">Лента</div></div>
+    <div class="bn-btn" onclick="showTab('shop')"><div class="bn-icon">🛍️</div><div class="bn-label">Магазин</div></div>
+  </nav>
+</div>
+
+<!-- PROFILE / SETTINGS SCREEN -->
+<div id="s-settings" class="screen">
+  <div style="max-width:520px;margin:0 auto;width:100%;padding:16px 14px 60px;">
+    <div class="back-btn" onclick="closeSettings()">← Вернуться на главную</div>
+
+    <div class="profile-header">
+      <div class="profile-avatar" id="prof-avatar">?</div>
+      <div class="profile-name" id="prof-name">—</div>
+      <div class="profile-type" id="prof-type">—</div>
+      <div style="font-size:12px;color:var(--t2);margin-top:6px;" id="prof-bio"></div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-v" id="prof-level" style="color:var(--acc)">1</span><span class="stat-l">уровень</span></div>
+      <div class="stat-card"><span class="stat-v" id="prof-coins" style="color:var(--amber)">0</span><span class="stat-l">🪙 монеты</span></div>
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div class="sec-title">Редактировать профиль</div>
+    <div class="settings-section">
+      <div style="padding:14px;">
+        <div class="inp-wrap">
+          <span class="inp-label">Ник</span>
+          <input class="inp" id="edit-nick" placeholder="Ник">
+        </div>
+        <div class="inp-wrap">
+          <span class="inp-label">О себе</span>
+          <input class="inp" id="edit-bio" placeholder="Пару слов о себе">
+        </div>
+        <div class="inp-wrap">
+          <span class="inp-label">Аватар</span>
+          <label class="upload-av-btn" for="av-upload-edit">📷 Загрузить фото из галереи</label>
+          <input type="file" id="av-upload-edit" accept="image/*" style="display:none" onchange="handleAvatarUpload(event,'edit')">
+          <div id="edit-av-preview" style="display:none;text-align:center;margin-bottom:8px;"><img id="edit-av-img" class="avatar-photo" src="" alt=""></div>
+          <div class="avatar-grid" id="edit-avatar-grid" style="grid-template-columns:repeat(7,1fr);"></div>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">Сохранить профиль</button>
+      </div>
+    </div>
+
+    <!-- THEME SETTINGS -->
+    <div class="sec-title">Оформление</div>
+    <div class="settings-section">
+      <div class="theme-picker">
+        <div class="theme-picker-title">Светлая / Тёмная</div>
+        <div class="light-dark-toggle">
+          <button class="ldt-btn active" id="btn-dark" onclick="toggleLightDark('dark')">🌙 Тёмная</button>
+          <button class="ldt-btn" id="btn-light" onclick="toggleLightDark('light')">☀️ Светлая</button>
+        </div>
+        <div class="theme-picker-title">Тема</div>
+        <div class="theme-swatches" id="theme-swatches"></div>
+        <div class="theme-preview" id="theme-preview-text">Текущая тема: <strong id="theme-name-display">По умолчанию</strong></div>
+        <div class="theme-picker-title">Цвет акцента</div>
+        <div class="accent-row" id="accent-row"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="font-size:12px;color:var(--t2);">Свой цвет:</span>
+          <input type="color" class="inp-color" id="custom-accent" onchange="setCustomAccent(this.value)">
+        </div>
+        <button class="btn-secondary" style="margin-top:4px;" onclick="resetTheme()">↩️ Вернуть тему по умолчанию</button>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="sec-title">Данные</div>
+    <!-- TEAM SECTION -->
+    <div class="settings-section" id="settings-team-section" style="display:none;">
+      <div class="sec-title" style="margin:0 0 10px;">👥 Команда</div>
+      <div style="background:var(--s2);border-radius:12px;padding:14px;margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;">Код приглашения</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="settings-team-code" style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--acc);letter-spacing:.2em;flex:1;">——</div>
+          <button onclick="copyTeamCode()" style="padding:8px 14px;border-radius:10px;border:none;background:var(--acc2);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Копировать</button>
+        </div>
+      </div>
+      <div class="settings-row" style="cursor:pointer;" onclick="openTeamSettings()">
+        <div class="sr-icon">⚙️</div><div class="sr-label">Управление командой</div><div class="sr-arrow">›</div>
+      </div>
+    </div>
+    <!-- PROFILE CODE -->
+    <div class="settings-section">
+      <div class="sec-title" style="margin:0 0 10px;">🪪 Мой код входа</div>
+      <div style="background:var(--s2);border-radius:12px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+        <div id="settings-profile-code" style="font-family:monospace;font-size:18px;font-weight:700;color:var(--t1);letter-spacing:.1em;">——</div>
+        <button onclick="copyProfileCode()" style="padding:7px 12px;border-radius:8px;border:0.5px solid var(--bd2);background:transparent;color:var(--t2);font-size:12px;cursor:pointer;">Копировать</button>
+      </div>
+      <div style="font-size:12px;color:var(--t3);padding:2px 0 8px;">Сохрани этот код — он нужен чтобы войти с другого устройства</div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-row" onclick="exportData()">
+        <div class="sr-icon">📤</div><div class="sr-label">Экспорт данных</div><div class="sr-arrow">›</div>
+      </div>
+      <label class="settings-row" for="import-file" style="cursor:pointer;">
+        <div class="sr-icon">📥</div><div class="sr-label">Импорт данных</div><div class="sr-arrow">›</div>
+      </label>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
+      <div class="settings-row" onclick="logOut()">
+        <div class="sr-icon">🚪</div><div class="sr-label">Выйти из аккаунта</div><div class="sr-arrow">›</div>
+      </div>
+      <div class="settings-row" onclick="resetApp()" style="color:var(--coral);">
+        <div class="sr-icon">🗑️</div><div class="sr-label" style="color:var(--coral);">Сбросить всё</div><div class="sr-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD HABIT MODAL -->
+<div class="modal-overlay" id="modal-habit" onclick="closeModalOutside(event,'modal-habit')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Новая привычка</div>
+    <div class="sec-title" style="margin-top:0;">Выбери из предложений</div>
+    <div class="suggest-grid" id="modal-suggest"></div>
+    <div class="sec-title">Или создай свою</div>
+    <div class="inp-wrap"><span class="inp-label">Название</span><input class="inp" id="new-habit-name" placeholder="Например: Учить китайский 🐉"></div>
+    <div class="inp-wrap"><span class="inp-label">Иконка</span><div class="avatar-grid" id="habit-icon-grid" style="grid-template-columns:repeat(8,1fr);gap:5px;"></div></div>
+    <div class="inp-wrap"><span class="inp-label">Цвет</span><div class="color-row" id="color-row"></div></div>
+    <button class="btn-primary" onclick="saveHabit()">Добавить привычку</button>
+    <button class="btn-secondary" onclick="closeModal('modal-habit')">Отмена</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration"></div>
+<div class="sound-pulse" id="sound-pulse"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONSTANTS =====
+const AVATARS=['🌟','🦋','🔥','🌙','⚡','🎯','🦁','🌺','🐉','🎪','🦊','🌈','🚀','💎','🌊','🎭','🌸','🍀','🦋','🐝','🦄','🌻','🏆','💫','🌍','🎨','🎵','🧠','💪','👑','🌮','🦈'];
+const HABIT_ICONS=['💪','📚','🏃','🧘','💧','🥗','🎯','✍️','🎨','🎵','💻','🌱','☀️','🛌','🧠','💬','🔥','⭐','🎮','🏊','🚴','🧹','💊','🥤','📝'];
+const COLORS=['teal','purple','pink','amber','blue'];
+const COLOR_HEX={teal:'#34d399',purple:'#a78bfa',pink:'#f472b6',amber:'#fbbf24',blue:'#60a5fa'};
+const ACCENT_PRESETS=['#a78bfa','#34d399','#f472b6','#fbbf24','#60a5fa','#fb7185','#a3e635','#22d3ee'];
+
+const SUGGESTED_HABITS=[
+  {name:'Тренировка',icon:'💪',color:'teal'},{name:'Читать',icon:'📚',color:'blue'},
+  {name:'Бег',icon:'🏃',color:'amber'},{name:'Медитация',icon:'🧘',color:'purple'},
+  {name:'Вода 2л',icon:'💧',color:'blue'},{name:'Английский',icon:'🎯',color:'teal'},
+  {name:'Дневник',icon:'✍️',color:'pink'},{name:'Без телефона',icon:'📵',color:'purple'},
+  {name:'Рано вставать',icon:'☀️',color:'amber'},{name:'Правильное питание',icon:'🥗',color:'teal'},
+  {name:'Скетчинг',icon:'🎨',color:'pink'},{name:'Программирование',icon:'💻',color:'blue'},
+];
+
+const QUIZ=[
+  {id:'time',q:'Когда тебе лучше работается?',multi:false,opts:[
+    {icon:'🌅',t:'Утро',s:'До 12:00',v:'morning'},{icon:'🌆',t:'День',s:'12:00–18:00',v:'day'},
+    {icon:'🌙',t:'Вечер',s:'18:00–22:00',v:'evening'},{icon:'🦉',t:'Ночь',s:'После 22:00',v:'night'},
+  ]},
+  {id:'motiv',q:'Что тебя мотивирует?',multi:true,opts:[
+    {icon:'🏆',t:'Соревнование',s:'Хочу быть лучше',v:'compete'},{icon:'💪',t:'Личный рост',s:'Лучше себя вчерашней',v:'growth'},
+    {icon:'👥',t:'Команда',s:'Мотивируют люди',v:'team'},{icon:'💰',t:'Награда',s:'Хочу получать бонусы',v:'reward'},
+  ]},
+  {id:'problem',q:'Главная проблема с привычками?',multi:true,opts:[
+    {icon:'😴',t:'Забываю',s:'Вылетает из головы',v:'forget'},{icon:'😩',t:'Нет сил',s:'Устаю и срываюсь',v:'tired'},
+    {icon:'📱',t:'Отвлекаюсь',s:'Телефон поглощает',v:'distract'},{icon:'😤',t:'Прокрастинирую',s:'"Начну с понедельника"',v:'procr'},
+  ]},
+  {id:'style',q:'Какой формат тебе ближе?',multi:false,opts:[
+    {icon:'✅',t:'Чеклист',s:'Отмечать галочки',v:'check'},{icon:'🎮',t:'Игровой',s:'XP, уровни, ачивки',v:'game'},
+    {icon:'📊',t:'Статистика',s:'Графики и цифры',v:'stats'},{icon:'📅',t:'Календарь',s:'Видеть картину целиком',v:'cal'},
+  ]},
+  {id:'fun',q:'Ты — персонаж видеоигры. Какой класс?',multi:false,opts:[
+    {icon:'🗡️',t:'Воин',s:'Сила и дисциплина',v:'warrior'},{icon:'🧙',t:'Маг',s:'Стратегия и интеллект',v:'mage'},
+    {icon:'🏹',t:'Лучник',s:'Точность и терпение',v:'archer'},{icon:'🩹',t:'Целитель',s:'Забочусь о других',v:'healer'},
+  ]},
+];
+
+const THEMES=[
+  {id:'default',name:'По умолчанию',colors:['#08080f','#a78bfa','#0f0f1a'],class:''},
+  {id:'space',name:'Космос',colors:['#020408','#60a5fa','#060c18'],class:'theme-space'},
+  {id:'forest',name:'Лес',colors:['#040f08','#34d399','#081510'],class:'theme-forest'},
+  {id:'sunset',name:'Закат',colors:['#1a0a0a','#ff7043','#240d0d'],class:'theme-sunset'},
+  {id:'sakura',name:'Сакура',colors:['#100808','#f472b6','#180d0d'],class:'theme-sakura'},
+];
+
+const VYZOVS=['Сделай 10 минут того что давно откладываешь','Напиши 3 вещи за которые благодарна сегодня','Выпей стакан воды прямо сейчас 💧','Сделай 20 приседаний — прямо сейчас!','Отложи телефон на 30 минут и позанимайся делом','Прочитай 5 страниц любой книги','Сделай 5-минутную растяжку','Запиши одну цель на эту неделю'];
+const TIPS=['Начни с 2 минут. Любая привычка проще если сказать себе: "делаю только 2 минуты".','Привязывай новые привычки к уже существующим — это называется habit stacking.','Пропустить один день — не катастрофа. Катастрофа — пропустить два подряд.','Отслеживай прогресс визуально — вид "цепочки" мотивирует не прерывать серию.','Окружение влияет на привычки больше чем сила воли.','Маленький прогресс каждый день = огромный результат через год.'];
+const WORDS=[{en:'Consistency',ru:'Последовательность',ex:'"Consistency is the key to success"'},{en:'Discipline',ru:'Дисциплина',ex:'"Discipline beats motivation"'},{en:'Revenue',ru:'Выручка',ex:'"Monthly recurring revenue"'},{en:'Lead',ru:'Потенциальный клиент',ex:'"Generate qualified leads"'},{en:'Outreach',ru:'Охват / рассылка',ex:'"Cold outreach campaign"'},{en:'Retainer',ru:'Абонентская плата',ex:'"Monthly retainer"'},{en:'Momentum',ru:'Импульс',ex:'"Keep the momentum going"'},{en:'Milestone',ru:'Важный этап',ex:'"Hit a major milestone"'}];
+const SHOP_ITEMS=[
+  {id:'theme_space',name:'Тема Космос',icon:'🚀',price:50,type:'theme',themeId:'space'},
+  {id:'theme_sunset',name:'Тема Закат',icon:'🌅',price:50,type:'theme',themeId:'sunset'},
+  {id:'theme_forest',name:'Тема Лес',icon:'🌿',price:50,type:'theme',themeId:'forest'},
+  {id:'theme_sakura',name:'Тема Сакура',icon:'🌸',price:50,type:'theme',themeId:'sakura'},
+  {id:'emoji_fire',name:'Пак эмодзи 🔥',icon:'🔥',price:30,type:'cosmetic'},
+  {id:'pet_cat',name:'Питомец Котик 🐱',icon:'🐱',price:200,type:'pet'},
+];
+const ACHIEVS=[
+  {id:'first_done',icon:'🎯',name:'Первый шаг',xp:10},{id:'streak3',icon:'🔥',name:'Огонь! 3 дня',xp:25},
+  {id:'streak7',icon:'⚡',name:'Неделя',xp:50},{id:'habits3',icon:'🌱',name:'Садовник',xp:20},
+  {id:'level5',icon:'🏆',name:'Уровень 5',xp:100},{id:'coins100',icon:'💰',name:'100 монет',xp:30},
+];
+const LEVELS=[{min:0,n:'Новичок',i:'⚡'},{min:100,n:'Практик',i:'🌱'},{min:250,n:'Прогрессор',i:'🎯'},{min:500,n:'Мастер',i:'🔥'},{min:1000,n:'Чемпион',i:'🏆'},{min:2000,n:'Легенда',i:'💎'}];
+
+// ===== STATE =====
+let ob={step:1,avatar:'🌟',avatarPhoto:null,selHabits:[],quiz:{},mode:'solo',habitIcon:'💪',habitColor:'teal',suggestSel:null};
+let calState={year:new Date().getFullYear(),month:new Date().getMonth(),selDate:null};
+let ddMood=0,ddRating=0;
+
+let db={
+  user:{nick:'',avatar:'🌟',avatarPhoto:null,bio:'',type:'',xp:0,level:1,coins:50,achievements:[]},
+  habits:[],completions:{},dayData:{},feed:[],shop:JSON.parse(JSON.stringify(SHOP_ITEMS)),
+  totalDone:0,maxStreak:0,
+  theme:{id:'default',light:false,accent:'#a78bfa'},
+};
+function ensureTheme(){if(!db.theme)db.theme={id:'default',light:false,accent:'#a78bfa'};if(!db.theme.id)db.theme.id='default';if(!db.theme.accent)db.theme.accent='#a78bfa';}
+function ensureShop(){if(!db.shop||!db.shop.length){db.shop=JSON.parse(JSON.stringify(SHOP_ITEMS));}db.shop.forEach(item=>{if(item.owned===undefined)item.owned=false;});}
+
+function saveDB(){
+  try {
+    // Don't save avatarPhoto in main DB - too large for localStorage
+    const toSave = JSON.parse(JSON.stringify(db));
+    if(toSave.user) toSave.user.avatarPhoto = null;
+    // Also trim feed to last 20 items
+    if(toSave.feed && toSave.feed.length > 20) toSave.feed = toSave.feed.slice(0,20);
+    // Remove avatarPhoto from feed items too
+    if(toSave.feed) toSave.feed.forEach(f=>{ f.avp = null; });
+    localStorage.setItem('hab2_db', JSON.stringify(toSave));
+    // Save photo separately with size check
+    if(db.user && db.user.avatarPhoto) {
+      try { localStorage.setItem('hab2_photo', db.user.avatarPhoto); } catch(e) {}
+    }
+  } catch(e) {
+    // If still quota exceeded, save minimal version
+    try {
+      const minimal = {user: {...db.user, avatarPhoto:null}, habits: db.habits, completions: db.completions, dayData: db.dayData, totalDone: db.totalDone, maxStreak: db.maxStreak, theme: db.theme, shop: db.shop, feed: [], achievements: db.user.achievements||[]};
+      localStorage.setItem('hab2_db', JSON.stringify(minimal));
+    } catch(e2) { console.warn('saveDB failed:', e2); }
+  }
+}
+function loadDB(){
+  try {
+    const r=localStorage.getItem('hab2_db');
+    if(r){ db=JSON.parse(r); ensureTheme(); ensureShop(); }
+    // Restore photo if saved separately
+    const photo = localStorage.getItem('hab2_photo');
+    if(photo && db.user) db.user.avatarPhoto = photo;
+  } catch(e) { console.warn('loadDB:', e); }
+}
+
+// ===== SCREENS =====
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goOnboard(){showScreen('s-onboard');initOnboard();}
+function loadExisting(){loadDB();if(db.user.nick){applyTheme();showScreen('s-app');initApp();}else{showToast('Профиль не найден');goOnboard();}}
+function openSettings(){fillSettings();showScreen('s-settings');}
+function closeSettings(){showScreen('s-app');}
+
+// ===== ONBOARDING =====
+function initOnboard(){
+  const ag=document.getElementById('avatar-grid');
+  ag.innerHTML='';
+  AVATARS.forEach(a=>{const b=document.createElement('button');b.className='av-btn'+(a===ob.avatar?' sel':'');b.textContent=a;b.onclick=()=>{ob.avatar=a;ob.avatarPhoto=null;document.getElementById('ob-av-preview').style.display='none';ag.querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};ag.appendChild(b);});
+
+  const qc=document.getElementById('quiz-container');
+  qc.innerHTML='';
+  QUIZ.forEach((q,qi)=>{
+    const wrap=document.createElement('div');wrap.className='quiz-question';
+    wrap.innerHTML=`<div class="quiz-q-text">${q.q}</div><div class="quiz-hint">${q.multi?'Можно выбрать несколько':'Выбери один вариант'}</div><div class="quiz-opts" id="qopts-${qi}"></div>`;
+    qc.appendChild(wrap);
+    const opts=wrap.querySelector('.quiz-opts');
+    q.opts.forEach(o=>{
+      const btn=document.createElement('div');btn.className='quiz-option';
+      btn.innerHTML=`<div class="qo-icon">${o.icon}</div><div><div class="qo-title">${o.t}</div><div class="qo-sub">${o.s}</div></div>`;
+      btn.onclick=()=>{
+        if(!q.multi)opts.querySelectorAll('.quiz-option').forEach(x=>x.classList.remove('sel'));
+        btn.classList.toggle('sel');
+        if(!ob.quiz[qi])ob.quiz[qi]=[];
+        if(btn.classList.contains('sel')){if(!ob.quiz[qi].includes(o.v))ob.quiz[qi].push(o.v);}
+        else ob.quiz[qi]=ob.quiz[qi].filter(x=>x!==o.v);
+      };
+      opts.appendChild(btn);
+    });
+  });
+
+  const sg=document.getElementById('suggest-grid');sg.innerHTML='';
+  SUGGESTED_HABITS.forEach(h=>{const b=document.createElement('div');b.className='sg-btn';b.innerHTML=`<div class="sg-icon">${h.icon}</div><div class="sg-name">${h.name}</div>`;b.onclick=()=>{b.classList.toggle('sel');if(b.classList.contains('sel'))ob.selHabits.push(h);else ob.selHabits=ob.selHabits.filter(x=>x.name!==h.name);};sg.appendChild(b);});
+
+  // theme step
+  ensureTheme();
+  const tp=document.getElementById('ob-theme-picker');tp.innerHTML='';
+
+  // Light/dark toggle
+  const ldWrap=document.createElement('div');
+  ldWrap.innerHTML=`<div style="font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Тёмная / Светлая</div><div style="display:flex;gap:6px;margin-bottom:16px;"><button id="ob-btn-dark" onclick="obToggleLightDark('dark')" style="flex:1;padding:10px;border-radius:10px;border:0.5px solid var(--bd2);background:rgba(167,139,250,0.1);color:var(--acc);font-size:13px;cursor:pointer;border-color:var(--acc);">🌙 Тёмная</button><button id="ob-btn-light" onclick="obToggleLightDark('light')" style="flex:1;padding:10px;border-radius:10px;border:0.5px solid var(--bd2);background:transparent;color:var(--t2);font-size:13px;cursor:pointer;">☀️ Светлая</button></div>`;
+  tp.appendChild(ldWrap);
+
+  const swLabel=document.createElement('div');swLabel.style.cssText='font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;';swLabel.textContent='Цветовая тема';tp.appendChild(swLabel);
+
+  const sw=document.createElement('div');sw.className='theme-swatches';
+  THEMES.forEach(t=>{
+    const d=document.createElement('div');d.className='theme-swatch'+(t.id===db.theme.id?' active':'');
+    d.style.background=`linear-gradient(135deg,${t.colors[0]},${t.colors[1]})`;
+    d.title=t.name;
+    const label=document.createElement('div');label.style.cssText='font-size:9px;text-align:center;color:var(--t2);margin-top:3px;';label.textContent=t.name;
+    const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;align-items:center;';
+    wrap.appendChild(d);wrap.appendChild(label);
+    d.onclick=()=>{sw.querySelectorAll('.theme-swatch').forEach(x=>x.classList.remove('active'));d.classList.add('active');db.theme.id=t.id;applyTheme();showToast('Тема: '+t.name);};
+    sw.appendChild(wrap);
+  });
+  tp.appendChild(sw);
+}
+
+function obToggleLightDark(mode){
+  db.theme.light=(mode==='light');
+  const bd=document.getElementById('ob-btn-dark');
+  const bl=document.getElementById('ob-btn-light');
+  applyTheme();
+  // Apply immediately so user sees the change
+  if(mode==='light'){document.body.classList.add('theme-light');}else{document.body.classList.remove('theme-light');}
+  // Update button styles using CSS vars (will update after theme applied)
+  if(bd){
+    bd.style.background=mode==='dark'?'var(--acc2)':'var(--s2)';
+    bd.style.color=mode==='dark'?'#fff':'var(--t2)';
+    bd.style.border=mode==='dark'?'none':'0.5px solid var(--bd2)';
+  }
+  if(bl){
+    bl.style.background=mode==='light'?'var(--acc2)':'var(--s2)';
+    bl.style.color=mode==='light'?'#fff':'var(--t2)';
+    bl.style.border=mode==='light'?'none':'0.5px solid var(--bd2)';
+  }
+  showToast(mode==='light'?'Светлая тема ☀️':'Тёмная тема 🌙');
+}
+
+function handleAvatarUpload(e,ctx){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const data=ev.target.result;
+    if(ctx==='ob'){ob.avatarPhoto=data;document.getElementById('ob-av-img').src=data;document.getElementById('ob-av-preview').style.display='block';document.getElementById('avatar-grid').querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));}
+    else if(ctx==='edit'){ob.avatarPhoto=data;document.getElementById('edit-av-img').src=data;document.getElementById('edit-av-preview').style.display='block';}
+  };
+  r.readAsDataURL(file);
+}
+
+function obNext(step){
+  if(step===1){
+    const nick=document.getElementById('inp-nick').value.trim();
+    if(!nick){showToast('Введи ник!');return;}
+    ob.cachedNick = nick;
+    const bioEl = document.getElementById('inp-bio');
+    if(bioEl) ob.cachedBio = bioEl.value.trim();
+  }
+  if(step===2){
+    // Validate all quiz questions answered
+    let allAnswered = true;
+    QUIZ.forEach((q,qi)=>{
+      const ans = ob.quiz[qi];
+      if(!ans || (Array.isArray(ans) && ans.length===0) || ans===undefined){
+        allAnswered = false;
+      }
+    });
+    if(!allAnswered){ showToast('Ответь на все вопросы!'); return; }
+  }
+  if(step===3){
+    if(!ob.selHabits || ob.selHabits.length===0){ showToast('Выбери хотя бы одну привычку!'); return; }
+  }
+  const cur=document.getElementById('ob'+step);
+  const nxt=document.getElementById('ob'+(step+1));
+  if(!nxt)return;
+  if(cur)cur.classList.remove('show');
+  nxt.classList.add('show');
+  ob.step=step+1;
+  const dots=document.querySelectorAll('.ob-dot');
+  if(dots[step])dots[step].classList.add('done');
+  document.getElementById('ob-back-btn').style.visibility=ob.step>1?'visible':'hidden';
+}
+
+function obBack(){
+  if(ob.step<=1)return;
+  document.getElementById('ob'+ob.step).classList.remove('show');
+  ob.step--;
+  document.getElementById('ob'+ob.step).classList.add('show');
+  document.querySelectorAll('.ob-dot')[ob.step].classList.remove('done');
+  document.getElementById('ob-back-btn').style.visibility=ob.step>1?'visible':'hidden';
+}
+
+function selectMode(mode,el){
+  ob.mode=mode;
+  document.querySelectorAll('#ob4 .quiz-option').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  document.getElementById('team-fields').style.display=mode==='team'?'block':'none';
+}
+
+function finishOnboard(){
+  try {
+    const nickEl = document.getElementById('inp-nick');
+    const bioEl = document.getElementById('inp-bio');
+    const nick = (nickEl ? nickEl.value.trim() : '') || ob.cachedNick || 'Аноним';
+    const bio = (bioEl ? bioEl.value.trim() : '') || ob.cachedBio || '';
+    db.user.nick = nick;
+    db.user.bio = bio;
+    db.user.avatar = ob.avatar || '🌟';
+    db.user.avatarPhoto = ob.avatarPhoto || null;
+    db.user.type = getType();
+    db.user.xp = 0;
+    db.user.level = 1;
+    db.user.coins = 50;
+    db.user.achievements = [];
+    // Generate unique user profile code
+    if(!db.user.profileCode) db.user.profileCode = Math.random().toString(36).substr(2,6).toUpperCase();
+    if (!db.habits) db.habits = [];
+    ob.selHabits.forEach(h => {
+      db.habits.push({id: Date.now() + Math.random(), name: h.name, icon: h.icon, color: h.color, streak: 0, totalDone: 0});
+    });
+    if (!db.habits.length) {
+      db.habits.push({id: Date.now(), name: 'Ежедневная цель', icon: '⭐', color: 'purple', streak: 0, totalDone: 0});
+    }
+    // Handle team creation
+    if(ob.mode === 'team') {
+      const teamCodeInput = document.getElementById('inp-team-code');
+      const teamNameInput = document.getElementById('inp-team-name');
+      const enteredCode = teamCodeInput ? teamCodeInput.value.trim().toUpperCase() : '';
+      const teamName = teamNameInput ? teamNameInput.value.trim() : '';
+      if(enteredCode) {
+        // Joining existing team
+        db.team = { code: enteredCode, name: teamName || 'Команда', role: 'member', members: [nick] };
+      } else {
+        // Creating new team
+        const newCode = Math.random().toString(36).substr(2,6).toUpperCase();
+        db.team = { code: newCode, name: teamName || 'Dream Team', role: 'owner', members: [nick] };
+        // Show code after init
+        setTimeout(()=>showTeamCodeModal(newCode, teamName||'Dream Team'), 800);
+      }
+    }
+    saveDB();
+    applyTheme();
+    showScreen('s-app');
+    try { initApp(); } catch(e) { console.warn('initApp:', e); }
+    celebrate();
+    showToast('Добро пожаловать, ' + nick + '! 🎉');
+  } catch(err) {
+    console.error('finishOnboard error:', err);
+    // Fallback: still try to show app
+    try { saveDB(); applyTheme(); showScreen('s-app'); initApp(); } catch(e2) {}
+  }
+}
+
+function getType(){
+  const a=ob.quiz[1]||[];
+  if(a.includes('compete'))return 'Соревнователь 🏆';
+  if(a.includes('team'))return 'Командный игрок 👥';
+  if(a.includes('growth'))return 'Росток 🌱';
+  return 'Путешественник 🚀';
+}
+
+// ===== THEME =====
+function applyTheme(){
+  ensureTheme();
+  const body=document.body;
+  THEMES.forEach(t=>{if(t.class&&t.class.trim())body.classList.remove(t.class);});
+  const t=THEMES.find(x=>x.id===(db.theme.id||'default'));
+  if(t&&t.class&&t.class.trim())body.classList.add(t.class);
+  if(db.theme.light)body.classList.add('theme-light');else body.classList.remove('theme-light');
+  if(db.theme.accent){
+    const a=db.theme.accent;
+    const r=parseInt(a.slice(1,3),16),g=parseInt(a.slice(3,5),16),b2=parseInt(a.slice(5,7),16);
+    const dark=`rgba(${r},${g},${b2},0.8)`;
+    const glow=`rgba(${r},${g},${b2},0.25)`;
+    document.documentElement.style.setProperty('--acc',a);
+    document.documentElement.style.setProperty('--acc2',dark);
+    document.documentElement.style.setProperty('--acc-glow',glow);
+  }
+}
+
+function toggleLightDark(mode){
+  db.theme.light=(mode==='light');
+  document.getElementById('btn-dark').classList.toggle('active',mode==='dark');
+  document.getElementById('btn-light').classList.toggle('active',mode==='light');
+  applyTheme();saveDB();showToast(mode==='light'?'Светлая тема 🌤':'Тёмная тема 🌙');
+}
+
+function setAccent(color){
+  db.theme.accent=color;applyTheme();saveDB();
+  document.getElementById('accent-row').querySelectorAll('.accent-dot').forEach((d,i)=>{d.classList.toggle('active',ACCENT_PRESETS[i]===color);});
+}
+
+function setCustomAccent(c){db.theme.accent=c;applyTheme();saveDB();}
+
+function resetTheme(){
+  db.theme={id:'default',light:false,accent:'#a78bfa'};
+  document.documentElement.style.removeProperty('--acc');
+  document.documentElement.style.removeProperty('--acc2');
+  document.documentElement.style.removeProperty('--acc-glow');
+  applyTheme();saveDB();fillSettings();showToast('Тема сброшена ↩️');
+}
+
+function buildThemeSwatches(containerId){
+  const c=document.getElementById(containerId);if(!c)return;
+  c.innerHTML='';
+  THEMES.forEach(t=>{
+    const d=document.createElement('div');d.className='theme-swatch'+(db.theme.id===t.id?' active':'');
+    d.style.background=`linear-gradient(135deg,${t.colors[0]},${t.colors[1]})`;
+    d.title=t.name;
+    d.onclick=()=>{db.theme.id=t.id;applyTheme();saveDB();c.querySelectorAll('.theme-swatch').forEach(x=>x.classList.remove('active'));d.classList.add('active');document.getElementById('theme-name-display').textContent=t.name;showToast('Тема: '+t.name);};
+    c.appendChild(d);
+  });
+}
+
+function buildAccentRow(){
+  const row=document.getElementById('accent-row');if(!row)return;
+  row.innerHTML='';
+  ACCENT_PRESETS.forEach(c=>{
+    const d=document.createElement('div');d.className='accent-dot'+(db.theme.accent===c?' active':'');
+    d.style.background=c;d.onclick=()=>setAccent(c);row.appendChild(d);
+  });
+}
+
+// ===== APP =====
+function initApp(){
+  // Update last seen timestamp
+  if(!db.user)db.user={};
+  db.user.lastSeen=Date.now();
+  try{updateHero();}catch(e){}
+  try{renderHabits();}catch(e){}
+  try{renderFeed();}catch(e){}
+  try{renderStats();}catch(e){}
+  try{renderShop();}catch(e){}
+  try{updateWord();}catch(e){}
+  try{updateTip();}catch(e){}
+  try{updateVyzov();}catch(e){}
+  try{updateGHCal();}catch(e){}
+  try{checkAchievements();}catch(e){}
+  try{renderCalendar();}catch(e){}
+}
+
+function updateHero(){
+  const h=new Date().getHours();
+  document.getElementById('hero-greeting').textContent=h<12?'Доброе утро!':h>=21?'Добрый вечер!':'Добрый день!';
+  document.getElementById('hero-name').textContent=(db.user.avatarPhoto?'':db.user.avatar+' ')+db.user.nick;
+  const nav=document.getElementById('nav-avatar');
+  if(db.user.avatarPhoto){nav.innerHTML=`<img src="${db.user.avatarPhoto}" style="width:100%;height:100%;object-fit:cover;">`;}
+  else{nav.textContent=db.user.avatar;}
+  const xp=db.user.xp||0,lv=getLevel(xp);
+  const nextIdx=Math.min(lv.idx+1,LEVELS.length-1);
+  const nxp=LEVELS[nextIdx].min||9999;
+  const curMin=LEVELS[lv.idx].min||0;
+  const pct=lv.idx>=LEVELS.length-1?100:Math.min(100,Math.round(((xp-curMin)/(nxp-curMin))*100));
+  document.getElementById('xp-label').textContent=`XP ${xp}`;
+  document.getElementById('level-label').textContent=`Уровень ${lv.idx+1}`;
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('level-badge').textContent=lv.i+' '+lv.n;
+  document.getElementById('nav-coins').textContent='🪙 '+(db.user.coins||0);
+}
+
+function getLevel(xp){let idx=0;for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].min){idx=i;break;}}return{...LEVELS[idx],idx};}
+
+function renderHabits(){
+  const list=document.getElementById('habits-list');list.innerHTML='';
+  const today=todayKey();const dow=new Date().getDay();const todayDow=dow===0?6:dow-1;
+  const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  let tc=0;
+  db.habits.forEach(h=>{
+    const card=document.createElement('div');card.className=`habit-card c-${h.color}`;
+    const done=isComp(h.id,today);if(done)tc++;
+    let dots='';
+    for(let d=0;d<7;d++){const dk=weekDayKey(d);const dd=isComp(h.id,dk);const it=d===todayDow;dots+=`<div class="wd ${dd?'done c-'+h.color:''} ${it?'today':''}" onclick="toggleHabit('${h.id}','${dk}')">${WD[d]}</div>`;}
+    card.innerHTML=`<div class="habit-top"><div class="habit-icon">${h.icon}</div><div class="habit-info"><div class="habit-name">${h.name}</div><div class="habit-sub">Выполнено: ${h.totalDone||0}×</div></div><div class="habit-streak">🔥${h.streak||0}</div></div><div class="week-dots">${dots}</div>`;
+    list.appendChild(card);
+  });
+  document.getElementById('sc-today').textContent=tc;
+  document.getElementById('sc-streak').textContent=calcCurrentStreak();
+  document.getElementById('sc-total').textContent=db.totalDone||0;
+  const hasEng=db.habits.some(h=>/англ|english/i.test(h.name));
+  document.getElementById('word-card').style.display=hasEng?'block':'none';
+}
+
+function toggleHabit(hid,dk){
+  if(!db.completions[hid])db.completions[hid]={};
+  const was=db.completions[hid][dk];
+  db.completions[hid][dk]=!was;
+  const h=db.habits.find(x=>x.id==hid);
+  // Track whether XP/coins were already earned for this habit+day
+  if(!db.xpEarned)db.xpEarned={};
+  const earnKey=hid+'_'+dk;
+  if(!was){
+    h.totalDone=(h.totalDone||0)+1;
+    db.totalDone=(db.totalDone||0)+1;
+    h.streak=(h.streak||0)+1;
+    if(h.streak>db.maxStreak)db.maxStreak=h.streak;
+    // Only give XP/coins once per habit per day
+    if(!db.xpEarned[earnKey]){
+      addXP(10);addCoins(5);
+      db.xpEarned[earnKey]=true;
+      addFeed(\`выполнила <strong>\${h.name}</strong> \${h.icon}\`);
+      showToast('+10 XP +5🪙 '+h.icon);
+      triggerSound();
+    } else {
+      showToast('Отмечено ✓ '+h.icon);
+      triggerSound();
+    }
+    if(dk===todayKey()&&isAllDone())celebrate();
+  } else {
+    h.totalDone=Math.max(0,(h.totalDone||0)-1);
+    db.totalDone=Math.max(0,(db.totalDone||0)-1);
+    h.streak=Math.max(0,(h.streak||0)-1);
+    showToast('Отменено '+h.icon);
+  }
+  saveDB();renderHabits();updateHero();updateStats();updateGHCal();checkAchievements();
+  if(calState.selDate)openDayDetail(calState.selDate);renderCalendar();
+}
+
+function isComp(hid,dk){return !!(db.completions[hid]&&db.completions[hid][dk]);}
+function isAllDone(){const t=todayKey();return db.habits.every(h=>isComp(h.id,t));}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function weekDayKey(di){const t=new Date();const td=t.getDay()===0?6:t.getDay()-1;const n=new Date(t);n.setDate(t.getDate()+(di-td));return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();}
+function dateKey(y,m,d){return y+'-'+(m+1)+'-'+d;}
+function getMaxStreak(){if(!db.habits.length)return 0;return Math.max(...db.habits.map(h=>h.streak||0));}
+function calcCurrentStreak(){
+  // Calculate real streak based on actual calendar days
+  if(!db.habits.length) return 0;
+  let streak = 0;
+  const today = new Date();
+  // Check consecutive days going back from today
+  for(let i=0; i<365; i++){
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const dk = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    // At least one habit done this day
+    const anyDone = db.habits.some(h => isComp(h.id, dk));
+    if(anyDone){ streak++; }
+    else if(i > 0){ break; } // Allow today to be 0 (day hasn't ended)
+  }
+  return streak;
+}
+function addXP(n){db.user.xp=(db.user.xp||0)+n;db.user.level=getLevel(db.user.xp).idx+1;}
+function addCoins(n){db.user.coins=(db.user.coins||0)+n;}
+
+// ===== CALENDAR =====
+function renderCalendar(){
+  const {year,month}=calState;
+  const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('cal-month-title').textContent=MONTHS[month]+' '+year;
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  const first=new Date(year,month,1);let dow=first.getDay();if(dow===0)dow=7;dow--;
+  const days=new Date(year,month+1,0).getDate();
+  const prevDays=new Date(year,month,0).getDate();
+  const today=new Date();
+  for(let i=0;i<dow;i++){const d=prevDays-dow+1+i;const el=document.createElement('div');el.className='cal-day other-month';el.innerHTML=`<div class="cal-day-num">${d}</div>`;grid.appendChild(el);}
+  for(let d=1;d<=days;d++){
+    const dk=dateKey(year,month,d);
+    const isToday=d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear();
+    const el=document.createElement('div');el.className='cal-day'+(isToday?' today':'');
+    let dotsHTML='',hasDone=false;
+    db.habits.forEach(h=>{if(isComp(h.id,dk)){hasDone=true;dotsHTML+=`<div class="cal-dot" style="background:${COLOR_HEX[h.color]||'var(--acc)'}"></div>`;}});
+    if(hasDone)el.classList.add('has-done');
+    el.innerHTML=`<div class="cal-day-num">${d}</div><div class="cal-day-dots">${dotsHTML}</div>`;
+    el.onclick=()=>openDayDetail(dk);
+    grid.appendChild(el);
+  }
+}
+
+function calPrevMonth(){calState.month--;if(calState.month<0){calState.month=11;calState.year--;}renderCalendar();}
+function calNextMonth(){calState.month++;if(calState.month>11){calState.month=0;calState.year++;}renderCalendar();}
+
+function openDayDetail(dk){
+  calState.selDate=dk;
+  const parts=dk.split('-');
+  const MONTHS_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  document.getElementById('dd-title').textContent=parts[2]+' '+MONTHS_G[parseInt(parts[1])-1]+' '+parts[0];
+  const dd=db.dayData[dk]||{};
+  ddMood=dd.mood||0;ddRating=dd.rating||0;
+  ddNotePublic=dd.notePublic||false;
+  // Fill note
+  const noteEl=document.getElementById('dd-note');
+  if(noteEl)noteEl.value=dd.note||'';
+  // Fill health fields
+  const calEl=document.getElementById('dd-calories');if(calEl)calEl.value=dd.calories||'';
+  const stepsEl=document.getElementById('dd-steps');if(stepsEl)stepsEl.value=dd.steps||'';
+  const stressEl=document.getElementById('dd-stress');if(stressEl)stressEl.value=dd.stress||'';
+  const sleepEl=document.getElementById('dd-sleep');if(sleepEl)sleepEl.value=dd.sleep||'';
+  // Show saved note if exists
+  const saved=document.getElementById('dd-saved-note');
+  if(saved && dd.note){
+    saved.style.display='block';
+    saved.innerHTML='📝 '+dd.note+(dd.notePublic?' <span style="color:var(--acc);font-size:11px;">публично</span>':' <span style="color:var(--t3);font-size:11px;">приватно</span>');
+  } else if(saved){ saved.style.display='none'; }
+  // Set public toggle
+  const tog=document.getElementById('dd-public-toggle');
+  const knob=document.getElementById('dd-toggle-knob');
+  if(tog)tog.style.background=ddNotePublic?'var(--acc)':'var(--s3)';
+  if(knob)knob.style.left=ddNotePublic?'18px':'2px';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.toggle('sel',+b.dataset.m===ddMood));
+  document.querySelectorAll('.rat-btn').forEach(b=>b.classList.toggle('sel',+b.dataset.r===ddRating));
+  const dh=document.getElementById('dd-habits');dh.innerHTML='';
+  db.habits.forEach(h=>{
+    const done=isComp(h.id,dk);
+    const row=document.createElement('div');row.className='dd-habit-row';
+    row.innerHTML=`<div class="dd-cb ${done?'done':''}"><span style="${done?'':'display:none'}">✓</span></div><span class="dd-hname ${done?'done-txt':''}">${h.icon} ${h.name}</span>`;
+    row.onclick=()=>{
+      toggleHabit(h.id,dk);
+      // Re-render the day detail to reflect change
+      setTimeout(()=>openDayDetail(dk),50);
+    };
+    dh.appendChild(row);
+  });
+  const detail=document.getElementById('day-detail');detail.classList.add('show');
+  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function setMood(m,el){ddMood=m;document.querySelectorAll('.mood-btn').forEach(b=>b.classList.toggle('sel',+b.dataset.m===m));}
+function setRating(r,el){ddRating=r;document.querySelectorAll('.rat-btn').forEach(b=>b.classList.toggle('sel',+b.dataset.r===r));}
+let ddNotePublic = false;
+
+function toggleNotePublic(){
+  ddNotePublic = !ddNotePublic;
+  const tog = document.getElementById('dd-public-toggle');
+  const knob = document.getElementById('dd-toggle-knob');
+  if(tog) tog.style.background = ddNotePublic ? 'var(--acc)' : 'var(--s3)';
+  if(knob) knob.style.left = ddNotePublic ? '18px' : '2px';
+}
+
+function saveDayDetail(){
+  if(!calState.selDate)return;
+  if(!db.dayData)db.dayData={};
+  const calEl = document.getElementById('dd-calories');
+  const stepsEl = document.getElementById('dd-steps');
+  const stressEl = document.getElementById('dd-stress');
+  const sleepEl = document.getElementById('dd-sleep');
+  const noteEl = document.getElementById('dd-note');
+  db.dayData[calState.selDate]={
+    mood:ddMood,
+    rating:ddRating,
+    note: noteEl ? noteEl.value.trim() : '',
+    notePublic: ddNotePublic,
+    calories: calEl ? calEl.value : '',
+    steps: stepsEl ? stepsEl.value : '',
+    stress: stressEl ? stressEl.value : '',
+    sleep: sleepEl ? sleepEl.value : ''
+  };
+  saveDB();
+  showToast('Сохранено! ✅');
+  renderCalendar();
+  // Show saved note preview
+  const note = db.dayData[calState.selDate].note;
+  const saved = document.getElementById('dd-saved-note');
+  if(saved && note){
+    saved.style.display='block';
+    saved.innerHTML = '📝 ' + note + (ddNotePublic ? ' <span style="color:var(--acc);font-size:11px;">публично</span>' : ' <span style="color:var(--t3);font-size:11px;">приватно</span>');
+  }
+}
+
+// ===== ADD HABIT =====
+function openAddHabit(){
+  const ms=document.getElementById('modal-suggest');ms.innerHTML='';ob.suggestSel=null;
+  SUGGESTED_HABITS.forEach(h=>{const b=document.createElement('div');b.className='sg-btn';b.innerHTML=`<div class="sg-icon">${h.icon}</div><div class="sg-name">${h.name}</div>`;b.onclick=()=>{ms.querySelectorAll('.sg-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ob.suggestSel=h;document.getElementById('new-habit-name').value=h.name;ob.habitIcon=h.icon;ob.habitColor=h.color;buildHabitIconGrid();buildColorRow();};ms.appendChild(b);});
+  buildHabitIconGrid();buildColorRow();document.getElementById('modal-habit').classList.add('open');
+}
+
+function buildHabitIconGrid(){
+  const g=document.getElementById('habit-icon-grid');g.innerHTML='';
+  HABIT_ICONS.forEach(ic=>{const b=document.createElement('button');b.className='av-btn'+(ic===ob.habitIcon?' sel':'');b.textContent=ic;b.onclick=()=>{ob.habitIcon=ic;g.querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};g.appendChild(b);});
+}
+
+function buildColorRow(){
+  const row=document.getElementById('color-row');row.innerHTML='';
+  COLORS.forEach(c=>{const d=document.createElement('div');d.className='cp'+(c===ob.habitColor?' sel':'');d.style.background=COLOR_HEX[c];d.onclick=()=>{ob.habitColor=c;row.querySelectorAll('.cp').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};row.appendChild(d);});
+}
+
+function saveHabit(){
+  const name=document.getElementById('new-habit-name').value.trim();if(!name){showToast('Введи название!');return;}
+  db.habits.push({id:Date.now(),name,icon:ob.habitIcon,color:ob.habitColor,streak:0,totalDone:0});
+  saveDB();closeModal('modal-habit');renderHabits();checkAchievements();showToast('Привычка добавлена! 🎉');
+  const hasEng=db.habits.some(h=>/англ|english/i.test(h.name));document.getElementById('word-card').style.display=hasEng?'block':'none';
+}
+
+// ===== FEED =====
+function addFeed(text){db.feed.unshift({av:db.user.avatar,avp:db.user.avatarPhoto,nick:db.user.nick,text,t:Date.now()});if(db.feed.length>50)db.feed.pop();renderFeed();}
+function renderFeed(){
+  const list=document.getElementById('feed-list');list.innerHTML='';
+
+  // Team members "last seen" cards at top
+  if(db.team && db.team.members && db.team.members.length > 0){
+    const membersWrap = document.createElement('div');
+    membersWrap.style.cssText='margin-bottom:14px;';
+    membersWrap.innerHTML='<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:8px;">👥 Команда сейчас</div>';
+    const myEntry = {nick: db.user.nick, av: db.user.avatar, lastSeen: Date.now(), isMe: true};
+    const members = [myEntry, ...db.team.members.filter(m=>m.nick!==db.user.nick)];
+    members.forEach(m=>{
+      const card=document.createElement('div');
+      card.style.cssText='background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;';
+      const onlineMinutes = m.lastSeen ? Math.floor((Date.now()-m.lastSeen)/60000) : null;
+      const onlineTxt = m.isMe ? '<span style="color:var(--teal);font-size:11px;">● сейчас</span>' :
+                        onlineMinutes===null ? '<span style="color:var(--t3);font-size:11px;">нет данных</span>' :
+                        onlineMinutes < 5 ? '<span style="color:var(--teal);font-size:11px;">● сейчас</span>' :
+                        onlineMinutes < 60 ? `<span style="color:var(--amber);font-size:11px;">● ${onlineMinutes} мин назад</span>` :
+                        `<span style="color:var(--t3);font-size:11px;">● ${timeAgo(m.lastSeen)}</span>`;
+      card.innerHTML=`<div style="width:36px;height:36px;border-radius:10px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${m.av||'🌟'}</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--t1);">${m.nick}${m.isMe?' (ты)':''}</div>${onlineTxt}</div>`;
+      membersWrap.appendChild(card);
+    });
+    list.appendChild(membersWrap);
+  }
+
+  if(!db.feed.length){
+    const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Пока пусто — выполни привычку!';list.appendChild(empty);return;
+  }
+  db.feed.slice(0,20).forEach(item=>{
+    const d=document.createElement('div');d.className='feed-item';
+    const avHTML=item.avp?`<img src="${item.avp}" style="width:100%;height:100%;object-fit:cover;">`:(item.av||'🌟');
+    d.innerHTML=`<div class="fi-av">${avHTML}</div><div><div class="fi-text">${item.nick} ${item.text}</div><div class="fi-time">${timeAgo(item.t)}</div></div>`;
+    list.appendChild(d);
+  });
+}
+function timeAgo(ts){const d=Date.now()-ts;if(d<60000)return'только что';if(d<3600000)return Math.floor(d/60000)+' мин назад';if(d<86400000)return Math.floor(d/3600000)+' ч назад';return Math.floor(d/86400000)+' дн назад';}
+
+// ===== STATS =====
+function updateStats(){
+  document.getElementById('stat-done').textContent=db.totalDone||0;
+  document.getElementById('stat-streak-max').textContent=db.maxStreak||0;
+  document.getElementById('stat-habits').textContent=db.habits.length;
+  document.getElementById('stat-xp').textContent=db.user.xp||0;
+}
+function updateGHCal(){
+  const cal=document.getElementById('gh-cal');cal.innerHTML='';
+  for(let i=48;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let c=0;db.habits.forEach(h=>{if(isComp(h.id,k))c++;});const el=document.createElement('div');el.className='gh-day'+(c===0?'':c<=2?' l1':c<=5?' l2':c<=8?' l3':' l4');cal.appendChild(el);}
+}
+
+// ===== ACHIEVEMENTS =====
+function showTeamCodeModal(code, teamName){
+  // Create modal if not exists
+  let modal = document.getElementById('team-code-modal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'team-code-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;';
+    modal.innerHTML = `
+      <div style="background:var(--s1);border:0.5px solid var(--bd2);border-radius:20px;padding:28px 24px;max-width:360px;width:100%;text-align:center;">
+        <div style="font-size:36px;margin-bottom:12px;">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px;color:var(--t1);">Команда создана!</div>
+        <div style="font-size:14px;color:var(--t2);margin-bottom:20px;" id="tcm-name"></div>
+        <div style="font-size:12px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Код команды</div>
+        <div style="background:var(--s2);border:0.5px solid var(--acc);border-radius:14px;padding:16px;margin-bottom:16px;">
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--acc);letter-spacing:.2em;" id="tcm-code">------</div>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:20px;">Поделись этим кодом с друзьями — они введут его при регистрации</div>
+        <button onclick="copyTeamCode()" style="width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;" id="tcm-copy-btn">📋 Скопировать код</button>
+        <button onclick="document.getElementById('team-code-modal').remove()" style="width:100%;padding:11px;border-radius:12px;border:0.5px solid var(--bd2);background:transparent;color:var(--t2);font-size:14px;cursor:pointer;">Закрыть</button>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById('tcm-code').textContent = code;
+  document.getElementById('tcm-name').textContent = teamName;
+  modal.style.display = 'flex';
+}
+
+function copyTeamCode(){
+  const code = (db.team&&db.team.code)||'';
+  if(!code) return;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.getElementById('tcm-copy-btn');
+    if(btn){ btn.textContent='✅ Скопировано!'; setTimeout(()=>{btn.textContent='📋 Скопировать код';},2000); }
+  }).catch(()=>{
+    // Fallback for browsers without clipboard API
+    const el = document.createElement('textarea');
+    el.value = code; el.style.position='fixed'; el.style.opacity='0';
+    document.body.appendChild(el); el.select();
+    document.execCommand('copy'); document.body.removeChild(el);
+    showToast('Код скопирован: '+code);
+  });
+}
+
+function openTeamSettings(){
+  if(!db.team){ showToast('Ты не в команде'); return; }
+  let modal = document.getElementById('team-settings-modal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'team-settings-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:flex-end;justify-content:center;';
+    document.body.appendChild(modal);
+  }
+  const isOwner = db.team.role === 'owner';
+  modal.innerHTML = `
+    <div style="background:var(--s1);border:0.5px solid var(--bd2);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;">
+      <div style="width:36px;height:4px;border-radius:99px;background:var(--s4);margin:0 auto 20px;"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:16px;color:var(--t1);">Настройки команды</div>
+      <div style="background:var(--s2);border-radius:12px;padding:14px;margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Код для приглашения</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--acc);letter-spacing:.15em;flex:1;">${db.team.code}</div>
+          <button onclick="copyTeamCode()" style="padding:8px 14px;border-radius:10px;border:none;background:var(--acc2);color:#fff;font-size:13px;cursor:pointer;">Копировать</button>
+        </div>
+      </div>
+      ${isOwner ? `
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Название команды</div>
+        <div style="display:flex;gap:8px;">
+          <input id="ts-name-inp" style="flex:1;background:var(--s2);border:0.5px solid var(--bd2);border-radius:10px;padding:10px 12px;color:var(--t1);font-size:14px;outline:none;" value="${db.team.name||''}">
+          <button onclick="saveTeamName()" style="padding:10px 14px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-size:13px;cursor:pointer;">Сохранить</button>
+        </div>
+      </div>` : ''}
+      <div style="font-size:14px;color:var(--t2);margin-bottom:20px;">Участники: ${(db.team.members||[]).join(', ')||'—'}</div>
+      <button onclick="document.getElementById('team-settings-modal').remove()" style="width:100%;padding:12px;border-radius:12px;border:0.5px solid var(--bd2);background:transparent;color:var(--t2);font-size:14px;cursor:pointer;">Закрыть</button>
+    </div>`;
+  modal.style.display = 'flex';
+}
+
+function saveTeamName(){
+  const inp = document.getElementById('ts-name-inp');
+  if(!inp||!inp.value.trim()) return;
+  db.team.name = inp.value.trim();
+  saveDB(); showToast('Название обновлено ✓');
+}
+
+function checkAchievements(){
+  ACHIEVS.forEach(a=>{
+    if(db.user.achievements.includes(a.id))return;
+    let e=false;
+    if(a.id==='first_done'&&db.totalDone>=1)e=true;
+    if(a.id==='streak3'&&getMaxStreak()>=3)e=true;
+    if(a.id==='streak7'&&getMaxStreak()>=7)e=true;
+    if(a.id==='habits3'&&db.habits.length>=3)e=true;
+    if(a.id==='level5'&&(db.user.level||1)>=5)e=true;
+    if(a.id==='coins100'&&(db.user.coins||0)>=100)e=true;
+    if(e){db.user.achievements.push(a.id);addXP(a.xp);showToast('Ачивка! '+a.icon+' '+a.name+' +'+a.xp+' XP');celebrate();}
+  });
+  renderAchievs();saveDB();
+}
+function renderAchievs(){
+  ['stats-achiev'].forEach(id=>{
+    const c=document.getElementById(id);if(!c)return;c.innerHTML='';
+    ACHIEVS.forEach(a=>{const e=db.user.achievements.includes(a.id);const d=document.createElement('div');d.className='achiev-item'+(e?' earned':'');d.innerHTML=`<div class="ai-icon">${a.icon}</div><div class="ai-name">${a.name}</div>`;d.title=e?'Получено!':'Не получено';c.appendChild(d);});
+  });
+}
+
+// ===== SHOP =====
+function renderShop(){
+  const g=document.getElementById('shop-grid');g.innerHTML='';
+  document.getElementById('shop-coins').textContent='🪙 '+(db.user.coins||0);
+  db.shop.forEach((item,i)=>{
+    const d=document.createElement('div');d.className='shop-item'+(item.owned?' owned':'');
+    d.innerHTML=`<div class="si-preview">${item.icon}</div><div class="si-name">${item.name}</div><div class="si-price">${item.owned?'✅ Куплено':'🪙 '+item.price}</div>`;
+    if(!item.owned)d.onclick=()=>buyItem(i);
+    g.appendChild(d);
+  });
+}
+function buyItem(i){
+  const item=db.shop[i];if(db.user.coins<item.price){showToast('Недостаточно монет!');return;}
+  db.user.coins-=item.price;db.shop[i].owned=true;
+  if(item.type==='theme'&&item.themeId){db.theme.id=item.themeId;applyTheme();}
+  saveDB();renderShop();updateHero();showToast('Куплено: '+item.name+' 🎉');celebrate();
+}
+
+// ===== PROFILE / SETTINGS =====
+function fillSettings(){
+  document.getElementById('prof-name').textContent=db.user.nick;
+  document.getElementById('prof-type').textContent=db.user.type;
+  document.getElementById('prof-bio').textContent=db.user.bio;
+  document.getElementById('prof-level').textContent=db.user.level||1;
+  document.getElementById('prof-coins').textContent=db.user.coins||0;
+  const pa=document.getElementById('prof-avatar');
+  if(db.user.avatarPhoto){pa.innerHTML=`<img src="${db.user.avatarPhoto}" style="width:100%;height:100%;object-fit:cover;">`;}
+  else{pa.textContent=db.user.avatar;}
+  document.getElementById('edit-nick').value=db.user.nick;
+  document.getElementById('edit-bio').value=db.user.bio||'';
+  // edit avatars
+  const eg=document.getElementById('edit-avatar-grid');eg.innerHTML='';
+  AVATARS.forEach(a=>{const b=document.createElement('button');b.className='av-btn'+(a===db.user.avatar?' sel':'');b.textContent=a;b.onclick=()=>{db.user.avatar=a;ob.avatarPhoto=null;document.getElementById('edit-av-preview').style.display='none';eg.querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};eg.appendChild(b);});
+  if(db.user.avatarPhoto){document.getElementById('edit-av-img').src=db.user.avatarPhoto;document.getElementById('edit-av-preview').style.display='block';}
+  // theme
+  buildThemeSwatches('theme-swatches');buildAccentRow();
+  const cur=THEMES.find(t=>t.id===db.theme.id)||THEMES[0];
+  document.getElementById('theme-name-display').textContent=cur.name;
+  document.getElementById('btn-dark').classList.toggle('active',!db.theme.light);
+  document.getElementById('btn-light').classList.toggle('active',!!db.theme.light);
+  // Show team section if in team
+  const teamSec = document.getElementById('settings-team-section');
+  if(teamSec) teamSec.style.display = db.team ? 'block' : 'none';
+  if(db.team) {
+    const codeEl = document.getElementById('settings-team-code');
+    if(codeEl) codeEl.textContent = db.team.code;
+    const nameEl = document.getElementById('settings-team-name-val');
+    if(nameEl) nameEl.textContent = db.team.name || '—';
+  }
+  // Show profile code
+  const pcEl = document.getElementById('settings-profile-code');
+  if(pcEl) pcEl.textContent = db.user.profileCode || '—';
+}
+
+function saveProfile(){
+  const nick=document.getElementById('edit-nick').value.trim();if(!nick){showToast('Введи ник!');return;}
+  db.user.nick=nick;db.user.bio=document.getElementById('edit-bio').value.trim();
+  if(ob.avatarPhoto){db.user.avatarPhoto=ob.avatarPhoto;}
+  saveDB();fillSettings();updateHero();showToast('Профиль сохранён ✅');
+}
+
+function copyProfileCode(){
+  const code = db.user.profileCode || '';
+  if(!code){showToast('Код не найден');return;}
+  navigator.clipboard.writeText(code).then(()=>{
+    showToast('Код скопирован: '+code);
+  }).catch(()=>{
+    const el=document.createElement('textarea');el.value=code;el.style.position='fixed';el.style.opacity='0';
+    document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);
+    showToast('Код скопирован: '+code);
+  });
+}
+
+function logOut(){
+  if(!confirm('Выйти из аккаунта? Данные сохранятся в браузере.')) return;
+  showScreen('s-welcome');
+}
+
+// ===== CONTENT =====
+function updateWord(){const w=WORDS[new Date().getDate()%WORDS.length];document.getElementById('word-en').textContent=w.en;document.getElementById('word-ru').textContent=w.ru;document.getElementById('word-ex').textContent=w.ex;}
+function updateTip(){document.getElementById('tip-text').textContent=TIPS[new Date().getDate()%TIPS.length];}
+function updateVyzov(){document.getElementById('vyzov-text').textContent=VYZOVS[Math.floor(Math.random()*VYZOVS.length)];}
+function acceptVyzov(){addXP(15);addCoins(10);saveDB();updateHero();showToast('+15 XP +10🪙');updateVyzov();celebrate();}
+
+// ===== TABS =====
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('show'));
+  document.querySelectorAll('.bn-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('show');
+  const tabs=['home','stats','calendar','feed','shop'];
+  const idx=tabs.indexOf(name);if(idx>=0)document.querySelectorAll('.bn-btn')[idx].classList.add('active');
+  if(name==='stats'){updateStats();updateGHCal();renderAchievs();}
+  if(name==='feed')renderFeed();
+  if(name==='shop')renderShop();
+  if(name==='calendar')renderCalendar();
+}
+
+// ===== MODALS =====
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeModalOutside(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+
+// ===== EFFECTS =====
+function celebrate(){
+  const cel=document.getElementById('celebration');cel.innerHTML='';cel.classList.add('show');
+  const cols=['#a78bfa','#34d399','#f472b6','#fbbf24','#60a5fa','#fff'];
+  for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confetti';c.style.cssText=`left:${Math.random()*100}%;top:-20px;background:${cols[i%cols.length]};width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*.4}s;`;cel.appendChild(c);}
+  setTimeout(()=>{cel.classList.remove('show');cel.innerHTML='';},3000);
+}
+function triggerSound(){
+  document.getElementById('sound-pulse').classList.add('pop');
+  setTimeout(()=>document.getElementById('sound-pulse').classList.remove('pop'),600);
+  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(523,ctx.currentTime);o.frequency.setValueAtTime(659,ctx.currentTime+0.1);o.frequency.setValueAtTime(784,ctx.currentTime+0.2);g.gain.setValueAtTime(0.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);o.start();o.stop(ctx.currentTime+0.4);}catch(e){}
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ===== DATA =====
+function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='habitat_'+Date.now()+'.json';a.click();showToast('Экспортировано!');}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{db=JSON.parse(ev.target.result);saveDB();applyTheme();initApp();fillSettings();showToast('Импортировано!');}catch(err){showToast('Ошибка импорта');}};r.readAsText(f);}
+function resetApp(){if(confirm('Сбросить все данные?')){localStorage.removeItem('hab2_db');location.reload();}}
+
+// ===== INIT =====
+loadDB();
+if(db.user.nick){applyTheme();showScreen('s-app');initApp();}
+</script>
+</body>
+</html>
