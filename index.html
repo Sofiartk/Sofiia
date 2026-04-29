@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Habitat — трекер привычек</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
 <style>
 /* ===== THEME VARIABLES ===== */
 :root {
@@ -796,8 +798,77 @@ body.theme-light .bottom-nav{ background:rgba(245,244,255,0.94); }
 <div class="toast" id="toast"></div>
 
 <script>
+// ===== FIREBASE =====
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB0X-wHufMbLAkl5ZS_QN_8h79uABLXTaE",
+  authDomain: "cxbyhabit.firebaseapp.com",
+  databaseURL: "https://cxbyhabit-default-rtdb.firebaseio.com",
+  projectId: "cxbyhabit",
+  storageBucket: "cxbyhabit.firebasestorage.app",
+  messagingSenderId: "191721335458",
+  appId: "1:191721335458:web:0fdfd6f15800f8396f45fb"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const fireDB = firebase.database();
+let fbTeamListener = null;
+
+function fbUserPath(code){ return 'users/' + (code || db.user.profileCode); }
+
+async function syncToFirebase(){
+  if(!db.user || !db.user.profileCode) return;
+  try{
+    const payload = JSON.parse(JSON.stringify(db));
+    if(payload.user) payload.user.avatarPhoto = null;
+    if(payload.feed) payload.feed = payload.feed.slice(0,20).map(f=>({...f,avp:null}));
+    await fireDB.ref(fbUserPath()).set(payload);
+  }catch(e){ console.warn('Firebase write:', e); }
+}
+
+async function loadFromFirebase(profileCode){
+  try{
+    const snap = await fireDB.ref(fbUserPath(profileCode)).once('value');
+    if(snap.exists()){
+      db = snap.val();
+      ensureTheme(); ensureShop();
+      const photo = localStorage.getItem('hab2_photo');
+      if(photo && db.user) db.user.avatarPhoto = photo;
+      return true;
+    }
+  }catch(e){ console.warn('Firebase read:', e); }
+  return false;
+}
+
+function setupPresence(){
+  if(!db.user || !db.user.profileCode) return;
+  const presRef = fireDB.ref('presence/' + db.user.profileCode);
+  fireDB.ref('.info/connected').on('value', snap=>{
+    if(!snap.val()) return;
+    const data = { online:true, last:firebase.database.ServerValue.TIMESTAMP, nick:db.user.nick, av:db.user.avatar, teamCode: db.team ? db.team.code : null };
+    presRef.onDisconnect().update({ online:false, last:firebase.database.ServerValue.TIMESTAMP });
+    presRef.set(data);
+  });
+}
+
+function listenTeam(){
+  if(!db.team || !db.team.code) return;
+  if(fbTeamListener){ fbTeamListener.off(); fbTeamListener=null; }
+  fbTeamListener = fireDB.ref('presence');
+  fbTeamListener.on('value', snap=>{
+    if(!snap.exists()) return;
+    const all = snap.val();
+    db.team.liveMembers = Object.entries(all)
+      .filter(([,v]) => v.teamCode === db.team.code)
+      .map(([k,v]) => ({...v, profileCode:k}));
+    const feedTab = document.getElementById('tab-feed');
+    if(feedTab && feedTab.classList.contains('show')) renderFeed();
+  });
+}
+
+// ===== UTILS =====
+function esc(str){const d=document.createElement('div');d.textContent=str||'';return d.innerHTML;}
+
 // ===== CONSTANTS =====
-const AVATARS=['🌟','🦋','🔥','🌙','⚡','🎯','🦁','🌺','🐉','🎪','🦊','🌈','🚀','💎','🌊','🎭','🌸','🍀','🦋','🐝','🦄','🌻','🏆','💫','🌍','🎨','🎵','🧠','💪','👑','🌮','🦈'];
+const AVATARS=['🌟','🦋','🔥','🌙','⚡','🎯','🦁','🌺','🐉','🎪','🦊','🌈','🚀','💎','🌊','🎭','🌸','🍀','🐺','🐝','🦄','🌻','🏆','💫','🌍','🎨','🎵','🧠','💪','👑','🌮','🦈'];
 const HABIT_ICONS=['💪','📚','🏃','🧘','💧','🥗','🎯','✍️','🎨','🎵','💻','🌱','☀️','🛌','🧠','💬','🔥','⭐','🎮','🏊','🚴','🧹','💊','🥤','📝'];
 const COLORS=['teal','purple','pink','amber','blue'];
 const COLOR_HEX={teal:'#34d399',purple:'#a78bfa',pink:'#f472b6',amber:'#fbbf24',blue:'#60a5fa'};
@@ -885,10 +956,10 @@ function saveDB(){
     // Remove avatarPhoto from feed items too
     if(toSave.feed) toSave.feed.forEach(f=>{ f.avp = null; });
     localStorage.setItem('hab2_db', JSON.stringify(toSave));
-    // Save photo separately with size check
     if(db.user && db.user.avatarPhoto) {
       try { localStorage.setItem('hab2_photo', db.user.avatarPhoto); } catch(e) {}
     }
+    syncToFirebase();
   } catch(e) {
     // If still quota exceeded, save minimal version
     try {
@@ -910,7 +981,42 @@ function loadDB(){
 // ===== SCREENS =====
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
 function goOnboard(){showScreen('s-onboard');initOnboard();}
-function loadExisting(){loadDB();if(db.user.nick){applyTheme();showScreen('s-app');initApp();}else{showToast('Профиль не найден');goOnboard();}}
+function loadExisting(){
+  const existing = document.getElementById('login-code-wrap');
+  if(existing){ existing.style.display = existing.style.display==='none'?'block':'none'; return; }
+  const wrap = document.createElement('div');
+  wrap.id = 'login-code-wrap';
+  wrap.style.cssText = 'margin-top:12px;animation:slideUp .3s ease;';
+  wrap.innerHTML = `
+    <div style="font-size:12px;color:var(--t2);margin-bottom:8px;">Введи код профиля</div>
+    <input class="inp" id="inp-login-code" placeholder="ABC123" maxlength="6"
+      style="text-align:center;font-size:22px;letter-spacing:.15em;font-family:'Syne',sans-serif;font-weight:700;text-transform:uppercase;">
+    <button class="btn-primary" style="margin-top:8px;" onclick="loginWithCode()">Войти →</button>
+    <div style="font-size:11px;color:var(--t3);margin-top:10px;cursor:pointer;" onclick="loadLocalProfile()">
+      Загрузить профиль из этого браузера
+    </div>`;
+  document.querySelector('#s-welcome .welcome-inner').appendChild(wrap);
+}
+
+async function loginWithCode(){
+  const code = (document.getElementById('inp-login-code').value||'').trim().toUpperCase();
+  if(code.length < 4){ showToast('Введи код профиля'); return; }
+  showToast('Загружаю...');
+  const found = await loadFromFirebase(code);
+  if(found){
+    db.user.profileCode = code;
+    saveDB(); applyTheme(); showScreen('s-app'); initApp();
+    showToast('Добро пожаловать, ' + db.user.nick + '! 👋');
+  } else {
+    showToast('Профиль не найден :(');
+  }
+}
+
+function loadLocalProfile(){
+  loadDB();
+  if(db.user.nick){ applyTheme(); showScreen('s-app'); initApp(); }
+  else{ showToast('Профиль не найден'); goOnboard(); }
+}
 function openSettings(){fillSettings();showScreen('s-settings');}
 function closeSettings(){showScreen('s-app');}
 
@@ -1178,17 +1284,19 @@ function initApp(){
   // Update last seen timestamp
   if(!db.user)db.user={};
   db.user.lastSeen=Date.now();
-  try{updateHero();}catch(e){}
-  try{renderHabits();}catch(e){}
-  try{renderFeed();}catch(e){}
-  try{renderStats();}catch(e){}
-  try{renderShop();}catch(e){}
-  try{updateWord();}catch(e){}
-  try{updateTip();}catch(e){}
-  try{updateVyzov();}catch(e){}
-  try{updateGHCal();}catch(e){}
-  try{checkAchievements();}catch(e){}
-  try{renderCalendar();}catch(e){}
+  try{updateHero();}catch(e){console.error('updateHero:',e);}
+  try{renderHabits();}catch(e){console.error('renderHabits:',e);}
+  try{renderFeed();}catch(e){console.error('renderFeed:',e);}
+  try{updateStats();}catch(e){console.error('updateStats:',e);}
+  try{renderShop();}catch(e){console.error('renderShop:',e);}
+  try{updateWord();}catch(e){console.error('updateWord:',e);}
+  try{updateTip();}catch(e){console.error('updateTip:',e);}
+  try{updateVyzov();}catch(e){console.error('updateVyzov:',e);}
+  try{updateGHCal();}catch(e){console.error('updateGHCal:',e);}
+  try{checkAchievements();}catch(e){console.error('checkAchievements:',e);}
+  try{renderCalendar();}catch(e){console.error('renderCalendar:',e);}
+  try{setupPresence();}catch(e){console.error('setupPresence:',e);}
+  try{listenTeam();}catch(e){console.error('listenTeam:',e);}
 }
 
 function updateHero(){
@@ -1222,7 +1330,7 @@ function renderHabits(){
     const done=isComp(h.id,today);if(done)tc++;
     let dots='';
     for(let d=0;d<7;d++){const dk=weekDayKey(d);const dd=isComp(h.id,dk);const it=d===todayDow;dots+=`<div class="wd ${dd?'done c-'+h.color:''} ${it?'today':''}" onclick="toggleHabit('${h.id}','${dk}')">${WD[d]}</div>`;}
-    card.innerHTML=`<div class="habit-top"><div class="habit-icon">${h.icon}</div><div class="habit-info"><div class="habit-name">${h.name}</div><div class="habit-sub">Выполнено: ${h.totalDone||0}×</div></div><div class="habit-streak">🔥${h.streak||0}</div></div><div class="week-dots">${dots}</div>`;
+    card.innerHTML=`<div class="habit-top"><div class="habit-icon">${h.icon}</div><div class="habit-info"><div class="habit-name">${esc(h.name)}</div><div class="habit-sub">Выполнено: ${h.totalDone||0}×</div></div><div class="habit-streak">🔥${h.streak||0}</div></div><div class="week-dots">${dots}</div>`;
     list.appendChild(card);
   });
   document.getElementById('sc-today').textContent=tc;
@@ -1236,7 +1344,7 @@ function toggleHabit(hid,dk){
   if(!db.completions[hid])db.completions[hid]={};
   const was=db.completions[hid][dk];
   db.completions[hid][dk]=!was;
-  const h=db.habits.find(x=>x.id==hid);
+  const h=db.habits.find(x=>String(x.id)===String(hid));
   // Track whether XP/coins were already earned for this habit+day
   if(!db.xpEarned)db.xpEarned={};
   const earnKey=hid+'_'+dk;
@@ -1353,7 +1461,7 @@ function openDayDetail(dk){
   db.habits.forEach(h=>{
     const done=isComp(h.id,dk);
     const row=document.createElement('div');row.className='dd-habit-row';
-    row.innerHTML=`<div class="dd-cb ${done?'done':''}"><span style="${done?'':'display:none'}">✓</span></div><span class="dd-hname ${done?'done-txt':''}">${h.icon} ${h.name}</span>`;
+    row.innerHTML=`<div class="dd-cb ${done?'done':''}"><span style="${done?'':'display:none'}">✓</span></div><span class="dd-hname ${done?'done-txt':''}">${h.icon} ${esc(h.name)}</span>`;
     row.onclick=()=>{
       toggleHabit(h.id,dk);
       // Re-render the day detail to reflect change
@@ -1436,26 +1544,32 @@ function addFeed(text){db.feed.unshift({av:db.user.avatar,avp:db.user.avatarPhot
 function renderFeed(){
   const list=document.getElementById('feed-list');list.innerHTML='';
 
-  // Team members "last seen" cards at top
-  if(db.team && db.team.members && db.team.members.length > 0){
+  // Team members with real Firebase presence
+  if(db.team && db.team.code){
     const membersWrap = document.createElement('div');
     membersWrap.style.cssText='margin-bottom:14px;';
     membersWrap.innerHTML='<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:8px;">👥 Команда сейчас</div>';
-    const myEntry = {nick: db.user.nick, av: db.user.avatar, lastSeen: Date.now(), isMe: true};
-    const members = [myEntry, ...db.team.members.filter(m=>m.nick!==db.user.nick)];
-    members.forEach(m=>{
+    const live = db.team.liveMembers || [];
+    // Always show self first
+    const selfCard = document.createElement('div');
+    selfCard.style.cssText='background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;';
+    selfCard.innerHTML=`<div style="width:36px;height:36px;border-radius:10px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${db.user.avatar||'🌟'}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--t1);">${esc(db.user.nick)} (ты)</div><span style="color:var(--teal);font-size:11px;">● сейчас</span></div>`;
+    membersWrap.appendChild(selfCard);
+    // Other members from Firebase
+    live.filter(m=>m.nick!==db.user.nick).forEach(m=>{
       const card=document.createElement('div');
-      card.style.cssText='background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;';
-      const onlineMinutes = m.lastSeen ? Math.floor((Date.now()-m.lastSeen)/60000) : null;
-      const onlineTxt = m.isMe ? '<span style="color:var(--teal);font-size:11px;">● сейчас</span>' :
-                        onlineMinutes===null ? '<span style="color:var(--t3);font-size:11px;">нет данных</span>' :
-                        onlineMinutes < 5 ? '<span style="color:var(--teal);font-size:11px;">● сейчас</span>' :
-                        onlineMinutes < 60 ? `<span style="color:var(--amber);font-size:11px;">● ${onlineMinutes} мин назад</span>` :
-                        `<span style="color:var(--t3);font-size:11px;">● ${timeAgo(m.lastSeen)}</span>`;
-      card.innerHTML=`<div style="width:36px;height:36px;border-radius:10px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${m.av||'🌟'}</div>
-        <div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--t1);">${m.nick}${m.isMe?' (ты)':''}</div>${onlineTxt}</div>`;
+      card.style.cssText='background:var(--s1);border:0.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;';
+      const mins = m.last ? Math.floor((Date.now()-m.last)/60000) : null;
+      const onlineTxt = m.online ? '<span style="color:var(--teal);font-size:11px;">● сейчас</span>'
+        : mins===null ? '<span style="color:var(--t3);font-size:11px;">не в сети</span>'
+        : mins<60 ? `<span style="color:var(--amber);font-size:11px;">● ${mins} мин назад</span>`
+        : `<span style="color:var(--t3);font-size:11px;">● ${timeAgo(m.last)}</span>`;
+      card.innerHTML=`<div style="width:36px;height:36px;border-radius:10px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${m.av||'🌟'}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--t1);">${esc(m.nick)}</div>${onlineTxt}</div>`;
       membersWrap.appendChild(card);
     });
+    if(live.filter(m=>m.nick!==db.user.nick).length===0){
+      membersWrap.innerHTML+='<div style="font-size:12px;color:var(--t3);padding:8px 0;">Пригласи друзей по коду команды</div>';
+    }
     list.appendChild(membersWrap);
   }
 
@@ -1465,7 +1579,7 @@ function renderFeed(){
   db.feed.slice(0,20).forEach(item=>{
     const d=document.createElement('div');d.className='feed-item';
     const avHTML=item.avp?`<img src="${item.avp}" style="width:100%;height:100%;object-fit:cover;">`:(item.av||'🌟');
-    d.innerHTML=`<div class="fi-av">${avHTML}</div><div><div class="fi-text">${item.nick} ${item.text}</div><div class="fi-time">${timeAgo(item.t)}</div></div>`;
+    d.innerHTML=`<div class="fi-av">${avHTML}</div><div><div class="fi-text">${esc(item.nick)} ${item.text}</div><div class="fi-time">${timeAgo(item.t)}</div></div>`;
     list.appendChild(d);
   });
 }
@@ -1519,11 +1633,7 @@ function copyTeamCode(){
     if(btn){ btn.textContent='✅ Скопировано!'; setTimeout(()=>{btn.textContent='📋 Скопировать код';},2000); }
   }).catch(()=>{
     // Fallback for browsers without clipboard API
-    const el = document.createElement('textarea');
-    el.value = code; el.style.position='fixed'; el.style.opacity='0';
-    document.body.appendChild(el); el.select();
-    document.execCommand('copy'); document.body.removeChild(el);
-    showToast('Код скопирован: '+code);
+    showToast('Код: '+code+' (скопируй вручную)');
   });
 }
 
@@ -1636,8 +1746,8 @@ function fillSettings(){
   if(db.team) {
     const codeEl = document.getElementById('settings-team-code');
     if(codeEl) codeEl.textContent = db.team.code;
-    const nameEl = document.getElementById('settings-team-name-val');
-    if(nameEl) nameEl.textContent = db.team.name || '—';
+    const codeDisplayEl = document.getElementById('settings-team-code');
+    if(codeDisplayEl) codeDisplayEl.textContent = db.team.code;
   }
   // Show profile code
   const pcEl = document.getElementById('settings-profile-code');
@@ -1665,6 +1775,7 @@ function copyProfileCode(){
 
 function logOut(){
   if(!confirm('Выйти из аккаунта? Данные сохранятся в браузере.')) return;
+  db={user:{nick:'',avatar:'🌟',avatarPhoto:null,bio:'',type:'',xp:0,level:1,coins:50,achievements:[]},habits:[],completions:{},dayData:{},feed:[],shop:JSON.parse(JSON.stringify(SHOP_ITEMS)),totalDone:0,maxStreak:0,theme:{id:'default',light:false,accent:'#a78bfa'}};
   showScreen('s-welcome');
 }
 
